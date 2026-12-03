@@ -7200,9 +7200,44 @@ button.acimp {
 }
 
 /* account deletion link */
-.linkish.danger {
+/* delete account: tucked under the footer, small and faint */
+.acdel {
+  display: block;
+  margin: 2px auto 18px;
+  padding: 6px 10px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 11.5px;
+  color: var(--ink3);
+  opacity: 0.55;
+  cursor: pointer;
+}
+.acdel:hover {
+  opacity: 0.9;
   color: #e5484d;
-  margin-top: 6px;
+}
+.askcard .delin {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(128, 128, 140, 0.45);
+  background: transparent;
+  color: var(--ink);
+  font: 600 16px var(--font-mono, monospace);
+  letter-spacing: 0.12em;
+  text-align: center;
+}
+.askbtns .deletebtn {
+  background: #e5484d !important;
+  color: #fff !important;
+  border-color: transparent !important;
+}
+.askbtns .deletebtn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 </style>
 
@@ -15316,7 +15351,7 @@ function liKey(t) {
                                                   }),
                                                 )
                                               : 'Backing up now') +
-                                          '</span></div><button class="linkish" data-act="gsignout">Sign out</button></div><button class="linkish danger" data-act="gdelete">Delete my account</button>'
+                                          '</span></div><button class="linkish" data-act="gsignout">Sign out</button></div>'
                                         : Lo()
                                           ? '<button class="gbtn" data-act="gsignin">' + Bo + '<span>Sign in with Google</span></button>'
                                           : '<p class="savenote">' + e(r) + '</p>') +
@@ -15408,7 +15443,7 @@ function liKey(t) {
                                           : '') +
                                       '</button></div><div class="sec"><button class="btn" data-act="tourstart">' +
                                       l('lab', 17) +
-                                      'Take the tour</button></div><a class="acfoot" href="https://www.skydenson.com" target="_blank" rel="noopener">Contacts by Sky</a>'
+                                      'Take the tour</button></div><a class="acfoot" href="https://www.skydenson.com" target="_blank" rel="noopener">Contacts by Sky</a>' + (fo ? '<button class="acdel" data-act="gdelete">Delete account</button>' : '')
                                     );
                                   })()
                                 : 'keys' === o
@@ -18749,10 +18784,17 @@ function liKey(t) {
               !ho ||
               !(await wo(
                 'Delete your account?',
-                'This erases the backup saved in your account and removes your sign in. Contacts on this device stay until you clear them yourself. This cannot be undone.',
-                'Delete account',
+                'This erases the backup saved in your account and removes your sign in. Contacts on this device stay until you clear them yourself.',
+                'Continue',
                 'Cancel',
-              ))
+              )) ||
+              !(await wo(
+                'Are you sure?',
+                'Once deleted, your backup cannot be recovered on any phone or computer. If you might want your contacts later, cancel and use Export first.',
+                'Yes, continue',
+                'Cancel',
+              )) ||
+              !(await delTyped(fo.email || ''))
             )
               return;
             let full = !0;
@@ -22886,6 +22928,35 @@ function liKey(t) {
           );
     }
     const yo = () => fo.id + '/contacts.json';
+    /* last step before deleting an account: type DELETE to confirm */
+    function delTyped(email) {
+      return new Promise((res) => {
+        const w = document.createElement('div');
+        w.className = 'askbox';
+        w.innerHTML =
+          '<div class="askcard" role="alertdialog" aria-modal="true" aria-labelledby="delt"><b id="delt">Type DELETE to confirm</b><p>' +
+          e(email ? 'This permanently deletes the account for ' + email + '.' : 'This permanently deletes your account.') +
+          '</p><input class="delin" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DELETE" aria-label="Type DELETE to confirm"><div class="askbtns"><button class="btn" data-a="0">Cancel</button><button class="btn deletebtn" data-a="1" disabled>Delete forever</button></div></div>';
+        const inp = w.querySelector('.delin'),
+          go = w.querySelector('[data-a="1"]'),
+          done = (v) => {
+            w.classList.add('out');
+            setTimeout(() => w.remove(), 180);
+            res(v);
+          };
+        inp.addEventListener('input', () => (go.disabled = inp.value.trim().toUpperCase() !== 'DELETE'));
+        inp.addEventListener('keydown', (t) => {
+          'Enter' !== t.key || go.disabled || done(!0);
+          'Escape' === t.key && done(!1);
+        });
+        w.addEventListener('click', (t) => {
+          const a = t.target.closest('[data-a]');
+          a ? a.disabled || done('1' === a.dataset.a) : t.target === w && done(!1);
+        });
+        document.body.appendChild(w);
+        setTimeout(() => inp.focus(), 40);
+      });
+    }
     function wo(t, a, n, s, o) {
       return new Promise((i) => {
         const l = document.createElement('div');
