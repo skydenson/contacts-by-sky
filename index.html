@@ -7440,7 +7440,7 @@ html.lpg-on, html.lpg-on body { overflow: hidden; }
 .lpg-cc, .lpg-fr { transform-origin: 0 0; will-change: transform; }
 .lpg-fr { z-index: 2; }
 .lpg-cc { z-index: 1; }
-.lpg-pin { position: relative; height: 280vh; }
+.lpg-pin { position: relative; height: 175vh; }
 .lpg-pin > .lpg-row { position: sticky; top: 0; min-height: 100vh; margin-top: 0; }
 @media (max-width: 820px), (prefers-reduced-motion: reduce) {
   .lpg-pin { height: auto; }
@@ -24582,14 +24582,14 @@ function liKey(t) {
       var mix = function (a, b, t) { return a + (b - a) * t; };
       var gs = 300 / 360, cs = 0.75, gh = 92 * gs, ch = 92 * cs, Y0 = 114;
       var gx = function (j) { return [0, 330, 660][j % 3]; }, gy = function (j) { return Y0 + (j < 3 ? 0 : 268); };
-      var A = seg(0.16, 0.42), B = seg(0.45, 0.72), C = seg(0.68, 0.92), fade = 1 - seg(0.3, 0.42);
-      var lines = pin.querySelector('.lpg-lines'); if (lines) lines.style.opacity = 1 - seg(0.06, 0.24);
+      var A = seg(0.04, 0.3), B = seg(0.22, 0.6);
+      var lines = pin.querySelector('.lpg-lines'); if (lines) lines.style.opacity = 1 - seg(0.02, 0.14);
       pin.querySelectorAll('.lpg-fr').forEach(function (g) { var j = +g.dataset.g; g.style.transform = 'translate(' + mix(0, gx(j) - 600, B) + 'px,' + mix(0, gy(j) - j * 112, B) + 'px) scale(' + mix(1, gs, B) + ')'; });
       var dest = { 0: [3, 0], 1: [0, 0], 2: [4, 0], 3: [1, 0], 4: [1, 1], 5: [2, 0], 6: [5, 0] };
       pin.querySelectorAll('.lpg-cc').forEach(function (c) {
         var i = +c.dataset.c, d = dest[i], j = d[0], by = (i === 6 ? 4 : i) * 112, x, y, sc, o;
-        if (p < 0.45) { var s1 = mix(1, 0.3, A); x = mix(0, 780 - 200 * 0.3, A); y = mix(by, j * 112 + 46 - 46 * 0.3, A) - by; sc = s1; o = i === 6 ? (A > 0 ? fade : 0) : fade; }
-        else { var ty = gy(j) + gh + 10 + d[1] * (ch + 8); x = gx(j); y = mix(gy(j) + 8, ty, C) - by; sc = cs; o = Math.min(1, C * 3); }
+        if (p < 0.5) { x = mix(0, 780 - 60, A); y = mix(by, j * 112 + 32, A) - by; sc = mix(1, 0.3, A); o = (i === 6 ? (A > 0 ? 1 : 0) : 1) * (1 - seg(0.18, 0.3)); }
+        else { var C = seg(0.5 + j * 0.035, 0.72 + j * 0.035), ty = gy(j) + gh + 10 + d[1] * (ch + 8); x = gx(j); y = mix(gy(j) + 6, ty, C) - by; sc = cs; o = Math.min(1, C * 2.5); }
         c.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + sc + ')'; c.style.opacity = o;
       });
     };
