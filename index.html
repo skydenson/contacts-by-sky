@@ -7438,6 +7438,21 @@ html.lpg-on, html.lpg-on body { overflow: hidden; }
   .lpg-cc[data-c="6"] { display: none; }
 }
 #lpg .lpg-btn { font-weight: 600; }
+
+.lpg-vis.orbs { aspect-ratio: 1 / 1; max-width: 540px; perspective: none; container-type: inline-size; background: radial-gradient(60% 60% at 50% 50%, rgba(110, 70, 190, 0.35), rgba(10, 15, 38, 0) 72%); }
+.lpg-orbs { position: absolute; inset: 0; border-radius: 50%; }
+.lpg-stars { position: absolute; inset: 4%; width: 92%; height: 92%; -webkit-mask-image: radial-gradient(circle, #000 55%, transparent 72%); mask-image: radial-gradient(circle, #000 55%, transparent 72%); }
+.lpg-ring { position: absolute; left: 50%; top: 50%; width: calc(var(--r) * 2); height: calc(var(--r) * 2); margin: calc(var(--r) * -1) 0 0 calc(var(--r) * -1); border-radius: 50%; border: 1px dashed rgba(175, 192, 255, 0.22); }
+.lpg-sun { position: absolute; left: 50%; top: 50%; width: 12cqw; height: 12cqw; margin: -6cqw 0 0 -6cqw; border-radius: 50%; display: grid; place-items: center; font: 700 clamp(12px, 2.6cqw, 16px) Inter, sans-serif; color: #3a1d05; background: radial-gradient(circle at 38% 34%, #ffe3a8, #f6a56b 55%, #d9733a); box-shadow: 0 0 30px 8px rgba(246, 165, 107, 0.55), 0 0 90px 30px rgba(246, 165, 107, 0.22); animation: lpgPulse 4s ease-in-out infinite; }
+.lpg-o { position: absolute; left: 50%; top: 50%; width: 0; height: 0; animation: lpgOrb var(--d) linear infinite; }
+.lpg-p { position: absolute; left: 0; top: 0; animation: lpgCtr var(--d) linear infinite; }
+.lpg-p i { position: absolute; left: -2.2cqw; top: -2.2cqw; width: 4.4cqw; height: 4.4cqw; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0, var(--c) 45%, color-mix(in srgb, var(--c) 45%, #000) 100%); box-shadow: 0 0 18px 4px color-mix(in srgb, var(--c) 55%, transparent); }
+.lpg-p.big i { left: -3cqw; top: -3cqw; width: 6cqw; height: 6cqw; outline: 1.5px dotted color-mix(in srgb, var(--c) 80%, #fff); outline-offset: 1.2cqw; }
+.lpg-p span { position: absolute; left: 50%; bottom: 3.6cqw; transform: translateX(-50%); white-space: nowrap; padding: 2px 6px; border-radius: 4px; background: rgba(8, 12, 32, 0.78); color: var(--c); font: 700 clamp(9px, 1.9cqw, 12px) ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.06em; }
+@keyframes lpgOrb { from { transform: rotate(var(--a)); } to { transform: rotate(calc(var(--a) + 360deg)); } }
+@keyframes lpgCtr { from { transform: translateX(var(--r)) rotate(calc(var(--a) * -1)); } to { transform: translateX(var(--r)) rotate(calc(var(--a) * -1 - 360deg)); } }
+@keyframes lpgPulse { 50% { box-shadow: 0 0 40px 12px rgba(246, 165, 107, 0.65), 0 0 110px 40px rgba(246, 165, 107, 0.28); } }
+@media (prefers-reduced-motion: reduce) { .lpg-o, .lpg-p, .lpg-sun { animation-play-state: paused; } }
 </style>
 
 <div class="shell">
@@ -24465,6 +24480,19 @@ function liKey(t) {
     fol.forEach(function (f, i) { R += '<div class="lpg-fr" data-g="' + i + '" style="top:' + i * P + 'px"><img src="' + img(f[0] + '.webp') + '" alt=""><span><i>' + pinI + f[1] + '</i><b>' + f[2] + '</b></span></div>'; });
     return '<div class="lpg-dbox" style="width:960px;height:652px"><svg class="lpg-lines" viewBox="0 0 960 652" aria-hidden="true"><defs><marker id="lpgah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#7B86B8"/></marker></defs>' + paths + '</svg>' + L + R + '</div>';
   }
+  function orbits() {
+    var pl = [
+      [17, 30, 38, '#f0a35c', ''], [17, 210, 38, '#ee6f6b', 'WEDDING PARTY 6'], [17, 120, 38, '#5cc8e0', 'FAMILY 7'],
+      [28, 0, 70, '#46c49a', 'NEW YORK 18', 1], [28, 72, 70, '#8f8cff', 'TRAVEL CREW 8'], [28, 144, 70, '#e86fb0', 'OHIO 5'], [28, 216, 70, '#e6c84a', 'CALIFORNIA 7'], [28, 288, 70, '#5a8cf0', 'FRANCE 5'],
+      [38, 40, 110, '#9ad45a', 'JAPAN 6'], [38, 160, 110, '#b47cf0', 'MASSACHUSETTS 9'], [38, 280, 110, '#4fb8a0', '']
+    ];
+    var stars = '';
+    for (var i = 0; i < 70; i++) { var x = (i * 137.5) % 100, y = (i * 61.8 + i * i * 0.7) % 100; stars += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (i % 5 ? 0.18 : 0.32) + '" fill="#fff" opacity="' + (0.25 + (i % 4) * 0.15) + '"/>'; }
+    return '<div class="lpg-orbs"><svg class="lpg-stars" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + stars + '</svg>' +
+      [17, 28, 38].map(function (r) { return '<i class="lpg-ring" style="--r:' + r + 'cqw"></i>'; }).join('') +
+      pl.map(function (q) { return '<div class="lpg-o" style="--r:' + q[0] + 'cqw;--a:' + q[1] + 'deg;--d:' + q[2] + 's;--c:' + q[3] + '"><div class="lpg-p' + (q[5] ? ' big' : '') + '"><i></i>' + (q[4] ? '<span>' + q[4] + '</span>' : '') + '</div></div>'; }).join('') +
+      '<div class="lpg-sun">You</div></div>';
+  }
   function dslide(list) {
     return '<div class="lpg-dset n' + list.length + '">' + list.map(function (d) { return '<figure class="lpg-dp"><div class="lpg-ph flat" style="--bg:' + d[1] + '"><img src="' + img('ui-' + d[0] + '.webp') + '" alt="' + d[2] + ' design" loading="lazy"></div><figcaption>' + d[2] + '</figcaption></figure>'; }).join('') + '</div>';
   }
@@ -24475,6 +24503,7 @@ function liKey(t) {
       var v = x[0];
       if (v === 'swipe') return '<section class="lpg-row' + (i % 2 ? ' flip' : '') + '"><div class="lpg-vis swipe" style="--tint:#1c4a80" role="img" aria-label="' + x[2] + '"><svg class="lpg-arrows" viewBox="0 0 580 626" aria-hidden="true"><defs><marker id="lpgl" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="2.1" markerHeight="2.1" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#b23a37"/></marker><marker id="lpgr" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="2.1" markerHeight="2.1" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#23805a"/></marker></defs><path d="M215 520 C 190 420, 140 340, 85 285" fill="none" stroke="#b23a37" stroke-width="40" marker-end="url(#lpgl)"/><path d="M365 520 C 390 420, 440 340, 495 285" fill="none" stroke="#23805a" stroke-width="40" marker-end="url(#lpgr)"/></svg><div class="lpg-ph front" style="--bg:#f6f6f6"><img src="' + img('ph-connect.webp') + '" alt="" loading="lazy"></div><span class="lpg-sw no">No<small>Swipe left</small></span><span class="lpg-sw yes">Yes<small>Swipe right</small></span></div><div class="lpg-copy"><span class="lpg-pill">' + x[1] + '</span><h3>' + x[2] + '</h3>' + (x[3] ? '<p>' + x[3] + '</p>' : '') + '<ul>' + x[4].map(function (b) { return '<li>' + tick + b + '</li>'; }).join('') + '</ul></div></section>';
       if (v === 'tree' || v === 'codes') return (v === 'codes' ? '<div class="lpg-pin">' : '') + '<section class="lpg-row' + (i % 2 ? ' flip' : '') + '"><div class="lpg-vis dia" role="img" aria-label="' + x[2] + '">' + (v === 'tree' ? tree() : codes()) + '</div><div class="lpg-copy"><span class="lpg-pill">' + x[1] + '</span><h3>' + x[2] + '</h3>' + (x[3] ? '<p>' + x[3] + '</p>' : '') + '<ul>' + x[4].map(function (b) { return '<li>' + tick + b + '</li>'; }).join('') + '</ul></div></section>' + (v === 'codes' ? '</div>' : '');
+      if (v[0] === 'orbits') return '<section class="lpg-row' + (i % 2 ? ' flip' : '') + '"><div class="lpg-vis orbs" role="img" aria-label="' + x[2] + '">' + orbits() + '</div><div class="lpg-copy"><span class="lpg-pill">' + x[1] + '</span><h3>' + x[2] + '</h3>' + (x[3] ? '<p>' + x[3] + '</p>' : '') + '<ul>' + x[4].map(function (b) { return '<li>' + tick + b + '</li>'; }).join('') + '</ul></div></section>';
       var ph = function (n, bg, c) { return '<div class="lpg-ph ' + c + '" style="--bg:' + bg + '"><img src="' + img('ph-' + n + '.webp') + '" alt="" loading="lazy"></div>'; };
       return '<section class="lpg-row' + (i % 2 ? ' flip' : '') + '"><div class="lpg-vis' + (v[2] ? '' : ' one') + '" style="--tint:' + v[4] + '" role="img" aria-label="' + x[2] + '">' + (v[2] ? ph(v[2], v[3], 'back') : '') + ph(v[0], v[1], 'front') + '</div><div class="lpg-copy"><span class="lpg-pill">' + x[1] + '</span><h3>' + x[2] + '</h3>' + (x[3] ? '<p>' + x[3] + '</p>' : '') + '<ul>' + x[4].map(function (b) { return '<li>' + tick + b + '</li>'; }).join('') + '</ul></div></section>';
     }).join('');
