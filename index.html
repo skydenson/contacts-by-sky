@@ -7472,6 +7472,15 @@ html.lpg-on, html.lpg-on body { overflow: hidden; }
 .lpg-gsync small { display: block; font-size: 14px; color: #6B7287; }
 .lpg-gsync i { width: 26px; height: 26px; border-radius: 50%; background: #2fa866; display: grid; place-items: center; }
 
+
+@media (max-width: 820px) {
+  .lpg-win { width: min(340px, 78vw); border-radius: 30px 30px 0 0; padding-top: 14px; background: #f6f6f6; box-shadow: 0 0 0 6px #1A2147, 0 0 0 7px rgba(175, 192, 255, 0.18), 0 40px 90px rgba(0, 0, 0, 0.5); }
+  .lpg-win img { height: min(420px, 95vw); }
+  .lpg-chips { display: none; }
+  .lpg-dset { flex-wrap: wrap; gap: 22px 14px; padding: 24px 0 8px; }
+  .lpg-dp, .lpg-dset.n3 .lpg-dp { width: calc(50% - 10px); max-width: 220px; }
+  .lpg-dp:nth-child(2), .lpg-dp:nth-child(3) { margin-top: 0; }
+}
 </style>
 
 <div class="shell">
@@ -24532,7 +24541,7 @@ function liKey(t) {
             '<h1>Everyone you know,<br><em>sorted by where you met</em></h1>' +
       '<p class="lpg-sub">Contacts by Sky turns your address book into places, schools and groups, with maps, orbits and four designs to make it yours.</p>' +
       '<div class="lpg-ctas"><button class="lpg-btn" data-lpg="tour">Take a tour' + arrow + '</button><a class="lpg-link" href="' + SITE + 'download.html" rel="noopener">' + dl + 'Get the Android app</a></div>' +
-      '<div class="lpg-stage"><div class="lpg-win" id="lpg-win"><img src="' + img('desktop.webp') + '" alt="Contacts by Sky on desktop"></div>' + hills + '<div class="lpg-chips">' + ['Folders', 'Orbits', 'World map', 'Quick labels', 'Connect lab', 'Four designs'].map(function (c) { return '<span>' + c + '</span>'; }).join('') + '</div></div></section>' +
+      '<div class="lpg-stage"><div class="lpg-win" id="lpg-win"><picture><source media="(max-width: 820px)" srcset="' + img('ph-home.webp') + '"><img src="' + img('desktop.webp') + '" alt="Contacts by Sky"></picture></div>' + hills + '<div class="lpg-chips">' + ['Folders', 'Orbits', 'World map', 'Quick labels', 'Connect lab', 'Four designs'].map(function (c) { return '<span>' + c + '</span>'; }).join('') + '</div></div></section>' +
       '<section class="lpg-sec" id="lpg-features"><div class="lpg-split"><div><span class="lpg-pill">Features</span><h2>Built around where<br>you know people from</h2></div><p>Every person lives in the places, schools and groups where you met them, so finding someone feels like remembering them.</p></div>' + f + '</section>' +
       '<section class="lpg-sec" id="lpg-designs"><span class="lpg-pill">Designs</span><h2>Four designs. Light or dark.</h2><div class="lpg-tabs" role="tablist"><button role="tab" aria-selected="true" data-lpg="slide" data-i="0">Light</button><button role="tab" aria-selected="false" data-lpg="slide" data-i="1">Dark</button></div><div class="lpg-slides" id="lpg-slides"><div class="lpg-slide">' + dslide([['oneui-light', '#f6f6f6', 'One UI'], ['ios-light', '#f2f2f9', 'Liquid Glass'], ['duo-light', '#ffffff', 'Duo Style'], ['atlas-light', '#d4c49e', 'Cartographer']]) + '</div><div class="lpg-slide">' + dslide([['oneui-dark', '#000000', 'One UI'], ['ios-dark', '#000000', 'Liquid Glass'], ['duo-dark', '#131f24', 'Duo Style']]) + '</div></div><div class="lpg-dots" aria-hidden="true"><i class="on"></i><i></i></div></section>' +
       '<section class="lpg-sec"><h2>Take it with you</h2><p class="lpg-lead">The same contacts on Android and in your browser.</p><div class="lpg-strip"><div class="lpg-track">' + shots.concat(shots).map(function (s) { return '<img src="' + img('shot-' + s + '.webp') + '" alt="" loading="lazy">'; }).join('') + '</div></div><img class="lpg-feat" src="' + img('FeatureAd.webp') + '" alt="Contacts on Android" loading="lazy"></section>' +
