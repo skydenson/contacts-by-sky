@@ -7268,18 +7268,28 @@ html.lpg-on, html.lpg-on body { overflow: hidden; }
 .lpg-sub { position: relative; max-width: 640px; margin: 22px auto 0; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.55; color: #C9CEE3; }
 .lpg-ctas { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 34px; }
 
-.lpg-win { position: relative; width: min(1120px, 88vw); margin: clamp(48px, 7vh, 72px) auto 0; border-radius: 18px 18px 0 0; overflow: hidden; background: #F6F6F6; box-shadow: 0 0 0 1px rgba(175, 192, 255, 0.22), 0 -20px 120px rgba(90, 110, 255, 0.28), 0 50px 140px rgba(0, 0, 0, 0.6); }
-.lpg-bar { height: 38px; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: #E4E6EE; }
-.lpg-bar i { width: 11px; height: 11px; border-radius: 50%; background: #C3C7D4; }
-.lpg-bar span { margin-left: 14px; height: 22px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 11px; background: #fff; color: #6B7287; font-size: 12px; }
-.lpg-win img { display: block; width: 100%; height: auto; }
-.lpg-hero::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 160px; background: linear-gradient(rgba(10, 15, 38, 0), #0A0F26); pointer-events: none; }
-.lpg-fly { position: fixed; margin: 0; z-index: 3; transition: top .75s cubic-bezier(.2, .8, .2, 1), left .75s cubic-bezier(.2, .8, .2, 1), width .75s cubic-bezier(.2, .8, .2, 1), height .75s cubic-bezier(.2, .8, .2, 1), border-radius .75s ease; }
+.lpg-stage { position: relative; margin: clamp(40px, 6vh, 64px) -24px 0; }
+.lpg-win { position: relative; z-index: 1; width: min(1180px, 90vw); margin: 0 auto; border-radius: 18px 18px 0 0; overflow: hidden; background: #F6F6F6; box-shadow: 0 0 0 1px rgba(175, 192, 255, 0.22), 0 -20px 120px rgba(90, 110, 255, 0.32), 0 50px 140px rgba(0, 0, 0, 0.6); transform-origin: 50% 100%; opacity: 0; animation: lpgRise 1.3s cubic-bezier(.16, 1, .3, 1) .55s forwards; }
+.lpg-win.settled { opacity: 1; animation: none; transition: transform .1s linear; }
+.lpg-win img { display: block; width: 100%; height: clamp(380px, 42vw, 600px); object-fit: cover; object-position: top center; }
+.lpg-hills { position: absolute; z-index: 2; left: -2%; right: -2%; bottom: -2px; width: 104%; height: clamp(220px, 34vw, 460px); pointer-events: none; }
+.lpg-hills path { transform-box: fill-box; opacity: 0; animation: lpgHill 1.6s cubic-bezier(.16, 1, .3, 1) forwards; }
+.lpg-hills .h1 { animation-delay: .25s; }
+.lpg-hills .h2 { animation-delay: .4s; }
+.lpg-hills .h3 { animation-delay: .55s; }
+.lpg-hero::after { display: none; }
+.lpg-hero > h1, .lpg-hero > .lpg-sub, .lpg-hero > .lpg-ctas { opacity: 0; animation: lpgUp .9s cubic-bezier(.16, 1, .3, 1) forwards; }
+.lpg-hero > h1 { animation-delay: .05s; }
+.lpg-hero > .lpg-sub { animation-delay: .2s; }
+.lpg-hero > .lpg-ctas { animation-delay: .32s; }
+.lpg-rings { animation: lpgSpin 120s linear infinite; }
+@keyframes lpgUp { from { opacity: 0; transform: translateY(28px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes lpgRise { from { opacity: 0; transform: translateY(140px) scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes lpgHill { from { opacity: 0; transform: translateY(60%); } to { opacity: 1; transform: none; } }
+@keyframes lpgSpin { to { transform: translateX(-50%) rotate(360deg); } }
+.lpg-fly { position: fixed; margin: 0; z-index: 3; opacity: 1; animation: none; transform: none !important; transition: top .75s cubic-bezier(.2, .8, .2, 1), left .75s cubic-bezier(.2, .8, .2, 1), width .75s cubic-bezier(.2, .8, .2, 1), height .75s cubic-bezier(.2, .8, .2, 1), border-radius .75s ease; }
 .lpg-fly.go { top: 0 !important; left: 0 !important; width: 100vw !important; height: 100vh !important; border-radius: 0; }
-.lpg-fly img { height: calc(100% - 38px); object-fit: cover; object-position: top center; }
-.lpg-fly .lpg-bar { transition: margin-top .75s ease; }
-.lpg-fly.go .lpg-bar { margin-top: -38px; }
-.lpg-fly.go img { height: 100%; }
+.lpg-fly img { height: 100%; object-fit: cover; object-position: top center; }
 
 .lpg-sec { max-width: 1180px; margin: 0 auto; padding: clamp(72px, 11vh, 120px) clamp(20px, 4vw, 48px) 0; text-align: center; }
 .lpg-pill { display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(175, 192, 255, 0.28); background: rgba(175, 192, 255, 0.08); color: #AFC0FF; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
@@ -7325,6 +7335,8 @@ html.lpg-on, html.lpg-on body { overflow: hidden; }
   .lpg-brand b { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .lpg-win, .lpg-hills path, .lpg-hero > h1, .lpg-hero > .lpg-sub, .lpg-hero > .lpg-ctas { animation: none; opacity: 1; }
+  .lpg-rings { animation: none; }
   #lpg, .lpg-scroll, .lpg-btn { transition: none; }
   .lpg-scroll { scroll-behavior: auto; }
 }
@@ -24321,6 +24333,13 @@ function liKey(t) {
     ['Social5.webp', 'Groups', 'One person, many groups', 'Put anyone in as many folders as you like. A folder can live in more than one place too, so a school sits inside its city and inside Education.', ['Nested places like Ohio, Columbus, Ohio State', 'Categories for Education, Friends and Work']],
     ['Social4.webp', 'Connect lab', 'Match everyone to LinkedIn and Instagram', 'Import your LinkedIn connections and Instagram followers, then confirm each match with one swipe. Yes, no, or add them as someone new.', ['People you already have are merged, never doubled', 'Profiles stay linked to the right person']]
   ];
+  var hills = '<svg class="lpg-hills" viewBox="0 0 1440 420" preserveAspectRatio="none" aria-hidden="true"><defs>' +
+    '<linearGradient id="lpgh1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a4fc4"/><stop offset="1" stop-color="#1b1f5c"/></linearGradient>' +
+    '<linearGradient id="lpgh2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3aa8"/><stop offset="1" stop-color="#12163f"/></linearGradient>' +
+    '<linearGradient id="lpgh3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#242a78"/><stop offset=".7" stop-color="#0A0F26"/></linearGradient></defs>' +
+    '<path class="h1" fill="url(#lpgh1)" d="M0 210 C 160 120 300 170 430 150 C 560 130 640 60 780 90 C 920 120 1010 200 1150 170 C 1290 140 1360 90 1440 110 L1440 420 L0 420 Z"/>' +
+    '<path class="h2" fill="url(#lpgh2)" d="M0 260 C 140 220 260 250 380 230 C 520 205 600 150 760 180 C 900 205 980 270 1120 250 C 1260 230 1340 190 1440 205 L1440 420 L0 420 Z"/>' +
+    '<path class="h3" fill="url(#lpgh3)" d="M0 320 C 180 285 320 320 470 300 C 620 280 720 250 880 275 C 1040 300 1150 330 1290 312 C 1370 302 1410 296 1440 300 L1440 420 L0 420 Z"/></svg>';
   var shots = ['1-home', '2-profile', '3-folder', '4-map', '5-orbits', '6-designs'];
 
   function html() {
@@ -24335,7 +24354,7 @@ function liKey(t) {
             '<h1>Everyone you know,<br><em>sorted by where you met.</em></h1>' +
       '<p class="lpg-sub">Contacts by Sky turns your address book into places, schools and groups, with maps, orbits and four designs to make it yours.</p>' +
       '<div class="lpg-ctas"><button class="lpg-btn" data-lpg="tour">Take a tour' + arrow + '</button><a class="lpg-btn ghost" href="' + SITE + 'contacts-by-sky.apk" rel="noopener">' + dl + 'Get the Android app</a></div>' +
-      '<div class="lpg-win" id="lpg-win"><div class="lpg-bar"><i></i><i></i><i></i><span>Contacts by Sky</span></div><img src="' + img('desktop.webp') + '" alt="Contacts by Sky on desktop"></div></section>' +
+      '<div class="lpg-stage"><div class="lpg-win" id="lpg-win"><img src="' + img('desktop.webp') + '" alt="Contacts by Sky on desktop"></div>' + hills + '</div></section>' +
       '<section class="lpg-sec" id="lpg-features"><span class="lpg-pill">Features</span><h2>Built around where you<br>know people from</h2>' + f + '</section>' +
       '<section class="lpg-sec" id="lpg-designs"><span class="lpg-pill">Designs</span><h2>Four designs. Light or dark.</h2><p class="lpg-lead">One UI, iOS Glassy, Duo Style and Cartographer. Switch any time in settings.</p><div class="lpg-tabs" role="tablist"><button role="tab" aria-selected="true" data-lpg="slide" data-i="0">Light</button><button role="tab" aria-selected="false" data-lpg="slide" data-i="1">Dark</button></div><div class="lpg-slides" id="lpg-slides"><div class="lpg-slide"><img class="lpg-post" src="' + img('Social7.webp') + '" alt="Four designs in light mode" loading="lazy"></div><div class="lpg-slide"><img class="lpg-post" src="' + img('Social8.webp') + '" alt="Designs in dark mode" loading="lazy"></div></div><div class="lpg-dots" aria-hidden="true"><i class="on"></i><i></i></div></section>' +
       '<section class="lpg-sec"><span class="lpg-pill">On your phone</span><h2>Take it with you</h2><p class="lpg-lead">The same contacts on Android and in your browser.</p><div class="lpg-strip">' + shots.map(function (s) { return '<img src="' + img('shot-' + s + '.webp') + '" alt="" loading="lazy">'; }).join('') + '</div><img class="lpg-feat" src="' + img('FeatureAd.webp') + '" alt="Contacts on Android" loading="lazy"></section>' +
@@ -24363,6 +24382,17 @@ function liKey(t) {
     document.documentElement.classList.add('lpg-on');
     el.addEventListener('click', onClick);
     requestAnimationFrame(function () { el.classList.add('in'); });
+    var sc0 = el.querySelector('.lpg-scroll'), win0 = el.querySelector('#lpg-win'), hl = el.querySelector('.lpg-hills'), tk = 0;
+    sc0.addEventListener('scroll', function () {
+      if (tk) return;
+      tk = requestAnimationFrame(function () {
+        tk = 0;
+        var y = Math.min(sc0.scrollTop, innerHeight), t = y / innerHeight;
+        if (win0 && win0.classList.contains('settled')) win0.style.transform = 'translateY(' + (-t * 60) + 'px) scale(' + (1 + t * 0.06) + ')';
+        if (hl) hl.style.transform = 'translateY(' + (t * 90) + 'px)';
+      });
+    }, { passive: true });
+    setTimeout(function () { win0 && win0.classList.add('settled'); }, 1700);
     var sl = el.querySelector('#lpg-slides');
     sl && sl.addEventListener('scroll', function () {
       var i = Math.round(sl.scrollLeft / Math.max(1, sl.clientWidth));
