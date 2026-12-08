@@ -7245,6 +7245,8 @@ html.cbs-embed body * { visibility: hidden !important; }
 html.cbs-embed .orbwrap, html.cbs-embed .orbwrap canvas { visibility: visible !important; }
 html.cbs-embed .orbwrap { animation: cbsEmbIn 0.6s ease both; }
 @keyframes cbsEmbIn { from { opacity: 0; } to { opacity: 1; } }
+
+.savecard .who span.ok { color: var(--good); font-weight: 600; }
 /* Landing page */
 html.lpg-on, html.lpg-on body { overflow: hidden; }
 #lpg { position: fixed; inset: 0; z-index: 2147483000; background: #0A0F26; color: #fff; font-family: Inter, system-ui, -apple-system, sans-serif; opacity: 0; transition: opacity .35s ease; }
@@ -15565,7 +15567,9 @@ function liKey(t) {
                                           Bo +
                                           '<div class="who"><b>' +
                                           e(fo.email || 'Google account') +
-                                          '</b><span' +
+                                          '</b>' +
+                                          (bo || 'saving' === m ? '' : '<span class="ok">Saved to your account</span>') +
+                                          '<span' +
                                           (bo ? ' class="err"' : '') +
                                           '>' +
                                           (bo
@@ -16085,12 +16089,6 @@ function liKey(t) {
               l('gear', 19) +
               '</button>')
           : ((e.innerHTML =
-              '<div class="sync mono hide-sm" id="sync"></div>' +
-              (p.examples
-                ? ''
-                : '<button class="btn hide-sm" data-act="openexport" aria-label="Save" title="Save a backup or export your contacts">' +
-                  l('backup', 18) +
-                  '<span class="savelbl">Save</span></button>') +
               '<button class="acctbtn" data-act="account" aria-label="Account settings" title="Account settings">' +
               (ys() ? Ct(ys(), 40) : '<span class="acctnone">' + l('user', 20) + '</span>') +
               '</button>'),
