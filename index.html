@@ -7,6 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </head><body>
+<script>(function(){if(!/[?&]embed=orbits(&|$)/.test(location.search))return;window.CBS_EMBED='orbits';document.documentElement.classList.add('cbs-embed');var P=Storage.prototype;P.getItem=function(k){return k==='cbs-tour'?'1':null};P.setItem=P.removeItem=P.clear=function(){};})();</script>
 <title>Contacts by Sky</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2722%27 fill=%27%230A0F26%27/%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2736%27 fill=%27none%27 stroke=%27%23EAEDFB%27 stroke-opacity=%27.5%27 stroke-width=%275%27 stroke-linecap=%27round%27 stroke-dasharray=%274 12%27/%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2721%27 fill=%27none%27 stroke=%27%23EAEDFB%27 stroke-opacity=%27.8%27 stroke-width=%275.5%27/%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2710%27 fill=%27%23F6A56B%27/%3E%3Ccircle cx=%2777.6%27 cy=%2726.9%27 r=%279%27 fill=%27%236FD3EA%27/%3E%3Ccircle cx=%2718.8%27 cy=%2768%27 r=%278.5%27 fill=%27%23D298F2%27/%3E%3C/svg%3E">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -7235,6 +7236,11 @@ button.acimp {
 
 .bnctas { display: flex; gap: 10px; flex-wrap: wrap; }
 .bnctas .btn { min-height: 48px; padding: 0 24px; font-size: 15px; font-weight: 600; border-radius: 999px; }
+
+html.cbs-embed, html.cbs-embed body { background: #050816 !important; overflow: hidden !important; scrollbar-gutter: auto !important; }
+html.cbs-embed .orbwrap { position: fixed !important; inset: 0; z-index: 2147483600; height: auto !important; border: 0; border-radius: 0; box-shadow: inset 0 0 90px rgba(90, 110, 255, 0.14); }
+html.cbs-embed .orbhud, html.cbs-embed .orbcard { display: none !important; }
+html.cbs-embed .orbwrap canvas { cursor: default; }
 /* Landing page */
 html.lpg-on, html.lpg-on body { overflow: hidden; }
 #lpg { position: fixed; inset: 0; z-index: 2147483000; background: #0A0F26; color: #fff; font-family: Inter, system-ui, -apple-system, sans-serif; opacity: 0; transition: opacity .35s ease; }
@@ -7439,20 +7445,9 @@ html.lpg-on, html.lpg-on body { overflow: hidden; }
 }
 #lpg .lpg-btn { font-weight: 600; }
 
-.lpg-vis.orbs { aspect-ratio: 1 / 1; max-width: 540px; perspective: none; container-type: inline-size; background: radial-gradient(60% 60% at 50% 50%, rgba(110, 70, 190, 0.35), rgba(10, 15, 38, 0) 72%); }
-.lpg-orbs { position: absolute; inset: 0; border-radius: 50%; }
-.lpg-stars { position: absolute; inset: 4%; width: 92%; height: 92%; -webkit-mask-image: radial-gradient(circle, #000 55%, transparent 72%); mask-image: radial-gradient(circle, #000 55%, transparent 72%); }
-.lpg-ring { position: absolute; left: 50%; top: 50%; width: calc(var(--r) * 2); height: calc(var(--r) * 2); margin: calc(var(--r) * -1) 0 0 calc(var(--r) * -1); border-radius: 50%; border: 1px dashed rgba(175, 192, 255, 0.22); }
-.lpg-sun { position: absolute; left: 50%; top: 50%; width: 12cqw; height: 12cqw; margin: -6cqw 0 0 -6cqw; border-radius: 50%; display: grid; place-items: center; font: 700 clamp(12px, 2.6cqw, 16px) Inter, sans-serif; color: #3a1d05; background: radial-gradient(circle at 38% 34%, #ffe3a8, #f6a56b 55%, #d9733a); box-shadow: 0 0 30px 8px rgba(246, 165, 107, 0.55), 0 0 90px 30px rgba(246, 165, 107, 0.22); animation: lpgPulse 4s ease-in-out infinite; }
-.lpg-o { position: absolute; left: 50%; top: 50%; width: 0; height: 0; animation: lpgOrb var(--d) linear infinite; }
-.lpg-p { position: absolute; left: 0; top: 0; animation: lpgCtr var(--d) linear infinite; }
-.lpg-p i { position: absolute; left: -2.2cqw; top: -2.2cqw; width: 4.4cqw; height: 4.4cqw; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0, var(--c) 45%, color-mix(in srgb, var(--c) 45%, #000) 100%); box-shadow: 0 0 18px 4px color-mix(in srgb, var(--c) 55%, transparent); }
-.lpg-p.big i { left: -3cqw; top: -3cqw; width: 6cqw; height: 6cqw; outline: 1.5px dotted color-mix(in srgb, var(--c) 80%, #fff); outline-offset: 1.2cqw; }
-.lpg-p span { position: absolute; left: 50%; bottom: 3.6cqw; transform: translateX(-50%); white-space: nowrap; padding: 2px 6px; border-radius: 4px; background: rgba(8, 12, 32, 0.78); color: var(--c); font: 700 clamp(9px, 1.9cqw, 12px) ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.06em; }
-@keyframes lpgOrb { from { transform: rotate(var(--a)); } to { transform: rotate(calc(var(--a) + 360deg)); } }
-@keyframes lpgCtr { from { transform: translateX(var(--r)) rotate(calc(var(--a) * -1)); } to { transform: translateX(var(--r)) rotate(calc(var(--a) * -1 - 360deg)); } }
-@keyframes lpgPulse { 50% { box-shadow: 0 0 40px 12px rgba(246, 165, 107, 0.65), 0 0 110px 40px rgba(246, 165, 107, 0.28); } }
-@media (prefers-reduced-motion: reduce) { .lpg-o, .lpg-p, .lpg-sun { animation-play-state: paused; } }
+.lpg-vis.orbs { aspect-ratio: 1 / 1; max-width: 540px; perspective: none; background: none; }
+.lpg-orbs { position: absolute; inset: 0; border-radius: 28px; overflow: hidden; background: #050816; border: 1px solid rgba(160, 180, 255, 0.2); box-shadow: inset 0 0 90px rgba(90, 110, 255, 0.14), 0 40px 100px rgba(0, 0, 0, 0.5); }
+.lpg-orbs iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
 
 .lpg-crm { position: absolute; left: 20px; top: 30px; width: 520px; padding: 30px; border-radius: 26px; background: #fff; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); text-align: left; }
 .lpg-crm .hd { display: flex; align-items: center; gap: 18px; margin-bottom: 26px; }
@@ -24428,7 +24423,7 @@ function liKey(t) {
       const t = () => !(L || '1' === S('cbs-auth') || (p && p.contacts.length));
       t() &&
         setTimeout(() => {
-          t() && (Io() ? ((p = Do()), Ga(), '1' !== S('cbs-tour') && setTimeout(Go, 450)) : Fo());
+          t() && (window.CBS_EMBED ? ((p = Do()), Za('orbit')) : Io() ? ((p = Do()), Ga(), '1' !== S('cbs-tour') && setTimeout(Go, 450)) : Fo());
         }, 300);
     }),
       Yo.then(() => setTimeout(Hs, 300));
@@ -24499,17 +24494,8 @@ function liKey(t) {
     return '<div class="lpg-dbox" style="width:960px;height:652px"><svg class="lpg-lines" viewBox="0 0 960 652" aria-hidden="true"><defs><marker id="lpgah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#7B86B8"/></marker></defs>' + paths + '</svg>' + L + R + '</div>';
   }
   function orbits() {
-    var pl = [
-      [17, 30, 38, '#f0a35c', ''], [17, 210, 38, '#ee6f6b', 'WEDDING PARTY 6'], [17, 120, 38, '#5cc8e0', 'FAMILY 7'],
-      [28, 0, 70, '#46c49a', 'NEW YORK 18', 1], [28, 72, 70, '#8f8cff', 'TRAVEL CREW 8'], [28, 144, 70, '#e86fb0', 'OHIO 5'], [28, 216, 70, '#e6c84a', 'CALIFORNIA 7'], [28, 288, 70, '#5a8cf0', 'FRANCE 5'],
-      [38, 40, 110, '#9ad45a', 'JAPAN 6'], [38, 160, 110, '#b47cf0', 'MASSACHUSETTS 9'], [38, 280, 110, '#4fb8a0', '']
-    ];
-    var stars = '';
-    for (var i = 0; i < 70; i++) { var x = (i * 137.5) % 100, y = (i * 61.8 + i * i * 0.7) % 100; stars += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (i % 5 ? 0.18 : 0.32) + '" fill="#fff" opacity="' + (0.25 + (i % 4) * 0.15) + '"/>'; }
-    return '<div class="lpg-orbs"><svg class="lpg-stars" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + stars + '</svg>' +
-      [17, 28, 38].map(function (r) { return '<i class="lpg-ring" style="--r:' + r + 'cqw"></i>'; }).join('') +
-      pl.map(function (q) { return '<div class="lpg-o" style="--r:' + q[0] + 'cqw;--a:' + q[1] + 'deg;--d:' + q[2] + 's;--c:' + q[3] + '"><div class="lpg-p' + (q[5] ? ' big' : '') + '"><i></i>' + (q[4] ? '<span>' + q[4] + '</span>' : '') + '</div></div>'; }).join('') +
-      '<div class="lpg-sun">You</div></div>';
+    var src = (native() ? SITE : location.pathname) + '?embed=orbits';
+    return '<div class="lpg-orbs"><iframe src="' + src + '" title="Orbits" loading="lazy" scrolling="no" tabindex="-1" aria-hidden="true"></iframe></div>';
   }
   function crm() {
     var G = '<svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-2.9-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>';
@@ -24650,7 +24636,7 @@ function liKey(t) {
   }
   window.CBSLanding = { open: open, close: close };
   try {
-    if (!native() && !inClaude() && !signedIn() && window.matchMedia('(min-width: 900px)').matches) open();
+    if (!window.CBS_EMBED && !native() && !inClaude() && !signedIn() && window.matchMedia('(min-width: 900px)').matches) open();
   } catch (e) {}
 })();
 </script>
