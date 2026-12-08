@@ -24295,7 +24295,8 @@ function liKey(t) {
 (function () {
   var IG = ''; // Instagram profile link for Contacts by Sky; links stay hidden while this is empty
   var SITE = 'https://skydenson.github.io/contacts-by-sky/';
-  var base = /github\.io$/.test(location.hostname) ? 'landing/' : SITE + 'landing/';
+  var isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  var base = isNative ? SITE + 'landing/' : 'landing/';
   var img = function (n) { return base + n; };
 
   function signedIn() {
