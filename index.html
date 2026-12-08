@@ -7471,6 +7471,7 @@ html.lpg-on, html.lpg-on body { overflow: hidden; }
 .lpg-gsync b { display: block; font-size: 18px; }
 .lpg-gsync small { display: block; font-size: 14px; color: #6B7287; }
 .lpg-gsync i { width: 26px; height: 26px; border-radius: 50%; background: #2fa866; display: grid; place-items: center; }
+
 </style>
 
 <div class="shell">
@@ -24574,7 +24575,7 @@ function liKey(t) {
     var fit = function () { el && el.querySelectorAll('.lpg-dbox').forEach(function (d) { var w = d.parentNode.clientWidth, bw = parseFloat(d.style.width), bh = parseFloat(d.style.height), k = Math.min(w / bw, 1.25); d.style.transform = 'scale(' + k + ')'; d.parentNode.style.height = bh * k + 'px'; }); };
     var pin = el.querySelector('.lpg-pin'), sort = function () {
       if (!pin || !el) return;
-      var row = pin.firstElementChild, p = 0;
+      var row = pin.querySelector('.lpg-row'), p = 0;
       if (getComputedStyle(row).position === 'sticky') { var r = pin.getBoundingClientRect(), tot = pin.offsetHeight - innerHeight; p = tot > 0 ? Math.max(0, Math.min(1, -r.top / tot)) : 0; }
       var seg = function (a, b) { var t = Math.max(0, Math.min(1, (p - a) / (b - a))); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
       var mix = function (a, b, t) { return a + (b - a) * t; };
@@ -24592,6 +24593,19 @@ function liKey(t) {
       });
     };
     fit(); sort(); addEventListener('resize', function () { fit(); sort(); });
+    sc0.addEventListener('wheel', function (ev) {
+      if (!pin || ev.ctrlKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return;
+      var row = pin.querySelector('.lpg-row');
+      if (getComputedStyle(row).position !== 'sticky') return;
+      var top = pin.getBoundingClientRect().top, a = -top, b = pin.offsetHeight - innerHeight + top, z = innerHeight * 0.35;
+      var d = Math.min(Math.abs(a), Math.abs(b));
+      if (d > z) return;
+      var k = 0.3 + 0.7 * (d / z), dy = ev.deltaY * (ev.deltaMode === 1 ? 40 : ev.deltaMode === 2 ? innerHeight : 1);
+      ev.preventDefault();
+      sc0.style.scrollBehavior = 'auto';
+      sc0.scrollTop += dy * k;
+      sc0.style.scrollBehavior = '';
+    }, { passive: false });
     if ('IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); } }); }, { root: el.querySelector('.lpg-scroll'), threshold: 0.25 });
       el.querySelectorAll('.lpg-vis').forEach(function (v) { io.observe(v); });
