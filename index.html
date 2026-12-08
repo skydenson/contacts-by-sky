@@ -7453,6 +7453,23 @@ html.lpg-on, html.lpg-on body { overflow: hidden; }
 @keyframes lpgCtr { from { transform: translateX(var(--r)) rotate(calc(var(--a) * -1)); } to { transform: translateX(var(--r)) rotate(calc(var(--a) * -1 - 360deg)); } }
 @keyframes lpgPulse { 50% { box-shadow: 0 0 40px 12px rgba(246, 165, 107, 0.65), 0 0 110px 40px rgba(246, 165, 107, 0.28); } }
 @media (prefers-reduced-motion: reduce) { .lpg-o, .lpg-p, .lpg-sun { animation-play-state: paused; } }
+
+.lpg-crm { position: absolute; left: 20px; top: 30px; width: 520px; padding: 30px; border-radius: 26px; background: #fff; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); text-align: left; }
+.lpg-crm .hd { display: flex; align-items: center; gap: 18px; margin-bottom: 26px; }
+.lpg-crm .av { flex: none; width: 72px; height: 72px; border-radius: 50%; border: 5px solid; display: grid; place-items: center; font-size: 24px; font-weight: 700; }
+.lpg-crm .hd b { display: block; font-size: 28px; letter-spacing: -0.01em; }
+.lpg-crm .hd small { display: block; margin-top: 2px; font-size: 17px; color: #6B7287; }
+.lpg-crm .lb { font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #8A90A6; margin-bottom: 8px; }
+.lpg-crm .nt { padding: 16px 18px; border-radius: 16px; background: #F4F5FA; font-size: 18px; line-height: 1.5; color: #2A2F45; margin-bottom: 22px; }
+.lpg-crm .rw { display: flex; gap: 16px; }
+.lpg-crm .fl { flex: 1; }
+.lpg-crm .ch { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 16px; border-radius: 14px; border: 1.5px solid #E3E6F0; font-size: 18px; font-weight: 600; color: #2A2F45; }
+.lpg-crm .ch svg { color: #4f6bff; flex: none; }
+.lpg-gsync { position: absolute; right: -60px; bottom: -58px; display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-radius: 20px; background: #fff; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); text-align: left; transform: translateY(30px); opacity: 0; transition: transform .9s cubic-bezier(.16, 1, .3, 1) .5s, opacity .7s ease .5s; }
+.lpg-vis.seen .lpg-gsync { transform: none; opacity: 1; }
+.lpg-gsync b { display: block; font-size: 18px; }
+.lpg-gsync small { display: block; font-size: 14px; color: #6B7287; }
+.lpg-gsync i { width: 26px; height: 26px; border-radius: 50%; background: #2fa866; display: grid; place-items: center; }
 </style>
 
 <div class="shell">
@@ -24444,7 +24461,8 @@ function liKey(t) {
     ['tree', 'Groups', 'One person, many groups', '', ['Nested places like Ohio, Columbus, Ohio State', 'Categories for Education, Friends and Work']],
     ['swipe', 'Connect lab', 'Match everyone to LinkedIn and Instagram', 'Import your LinkedIn connections and Instagram followers, then confirm each match with one swipe. Making organizing your contacts fun and easy.', ['People you already have are merged, never doubled', 'Profiles stay linked to the right person']],
     [['map', '#f6f6f6', 'home', '#f6f6f6', '#16506a'], 'Map', 'See your people on a map of your world', '', ['Tap a city to see who is there', 'Works for countries, states and cities']],
-    [['orbits', '#f6f6f6', '', '', '#4a2f6e'], 'Orbits', 'Your circles, drawn as orbits', '', ['Orbits, Venn and Map views', 'Filter by any label']]
+    [['orbits', '#f6f6f6', '', '', '#4a2f6e'], 'Orbits', 'Your circles, drawn as orbits', '', ['Orbits, Venn and Map views', 'Filter by any label']],
+    ['crm', 'Personal CRM', 'A personal CRM that backs up to Google', '', ['Notes on how you met and what to remember', 'Follow up dates and birthdays', 'Backs up with your Google account']]
   ];
   var hills = '<svg class="lpg-hills" viewBox="0 0 1440 420" preserveAspectRatio="none" aria-hidden="true"><defs>' +
     '<linearGradient id="lpgh1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a4fc4"/><stop offset="1" stop-color="#1b1f5c"/></linearGradient>' +
@@ -24493,6 +24511,15 @@ function liKey(t) {
       pl.map(function (q) { return '<div class="lpg-o" style="--r:' + q[0] + 'cqw;--a:' + q[1] + 'deg;--d:' + q[2] + 's;--c:' + q[3] + '"><div class="lpg-p' + (q[5] ? ' big' : '') + '"><i></i>' + (q[4] ? '<span>' + q[4] + '</span>' : '') + '</div></div>'; }).join('') +
       '<div class="lpg-sun">You</div></div>';
   }
+  function crm() {
+    var G = '<svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-2.9-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>';
+    return '<div class="lpg-dbox" style="width:620px;height:470px"><div class="lpg-crm">' +
+      '<div class="hd"><span class="av" style="border-color:#8591ff">JR</span><span><b>Jasmine Reyes</b><small>Ohio State · Columbus</small></span></div>' +
+      '<div class="lb">Notes</div><div class="nt">Met at the Ohio State alumni mixer. Training for her first marathon, ask how it went.</div>' +
+      '<div class="rw"><div class="fl"><div class="lb">Follow up</div><div class="ch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>Fri, Jan 15</div></div>' +
+      '<div class="fl"><div class="lb">Birthday</div><div class="ch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="10" width="18" height="11" rx="2"/><path d="M12 10V6M12 6c-1.5 0-2-1.2-2-2s2-2.5 2-2.5 2 1.7 2 2.5-.5 2-2 2z"/></svg>March 3</div></div></div>' +
+      '<div class="lpg-gsync">' + G + '<span><b>Backed up to Google</b><small>Synced just now</small></span><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></div></div></div>';
+  }
   function dslide(list) {
     return '<div class="lpg-dset n' + list.length + '">' + list.map(function (d) { return '<figure class="lpg-dp"><div class="lpg-ph flat" style="--bg:' + d[1] + '"><img src="' + img('ui-' + d[0] + '.webp') + '" alt="' + d[2] + ' design" loading="lazy"></div><figcaption>' + d[2] + '</figcaption></figure>'; }).join('') + '</div>';
   }
@@ -24502,6 +24529,7 @@ function liKey(t) {
     var f = features.map(function (x, i) {
       var v = x[0];
       if (v === 'swipe') return '<section class="lpg-row' + (i % 2 ? ' flip' : '') + '"><div class="lpg-vis swipe" style="--tint:#1c4a80" role="img" aria-label="' + x[2] + '"><svg class="lpg-arrows" viewBox="0 0 580 626" aria-hidden="true"><defs><marker id="lpgl" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="2.1" markerHeight="2.1" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#b23a37"/></marker><marker id="lpgr" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="2.1" markerHeight="2.1" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#23805a"/></marker></defs><path d="M215 520 C 190 420, 140 340, 85 285" fill="none" stroke="#b23a37" stroke-width="40" marker-end="url(#lpgl)"/><path d="M365 520 C 390 420, 440 340, 495 285" fill="none" stroke="#23805a" stroke-width="40" marker-end="url(#lpgr)"/></svg><div class="lpg-ph front" style="--bg:#f6f6f6"><img src="' + img('ph-connect.webp') + '" alt="" loading="lazy"></div><span class="lpg-sw no">No<small>Swipe left</small></span><span class="lpg-sw yes">Yes<small>Swipe right</small></span></div><div class="lpg-copy"><span class="lpg-pill">' + x[1] + '</span><h3>' + x[2] + '</h3>' + (x[3] ? '<p>' + x[3] + '</p>' : '') + '<ul>' + x[4].map(function (b) { return '<li>' + tick + b + '</li>'; }).join('') + '</ul></div></section>';
+      if (v === 'crm') return '<section class="lpg-row' + (i % 2 ? ' flip' : '') + '"><div class="lpg-vis dia" role="img" aria-label="' + x[2] + '">' + crm() + '</div><div class="lpg-copy"><span class="lpg-pill">' + x[1] + '</span><h3>' + x[2] + '</h3><ul>' + x[4].map(function (b) { return '<li>' + tick + b + '</li>'; }).join('') + '</ul></div></section>';
       if (v === 'tree' || v === 'codes') return (v === 'codes' ? '<div class="lpg-pin">' : '') + '<section class="lpg-row' + (i % 2 ? ' flip' : '') + '"><div class="lpg-vis dia" role="img" aria-label="' + x[2] + '">' + (v === 'tree' ? tree() : codes()) + '</div><div class="lpg-copy"><span class="lpg-pill">' + x[1] + '</span><h3>' + x[2] + '</h3>' + (x[3] ? '<p>' + x[3] + '</p>' : '') + '<ul>' + x[4].map(function (b) { return '<li>' + tick + b + '</li>'; }).join('') + '</ul></div></section>' + (v === 'codes' ? '</div>' : '');
       if (v[0] === 'orbits') return '<section class="lpg-row' + (i % 2 ? ' flip' : '') + '"><div class="lpg-vis orbs" role="img" aria-label="' + x[2] + '">' + orbits() + '</div><div class="lpg-copy"><span class="lpg-pill">' + x[1] + '</span><h3>' + x[2] + '</h3>' + (x[3] ? '<p>' + x[3] + '</p>' : '') + '<ul>' + x[4].map(function (b) { return '<li>' + tick + b + '</li>'; }).join('') + '</ul></div></section>';
       var ph = function (n, bg, c) { return '<div class="lpg-ph ' + c + '" style="--bg:' + bg + '"><img src="' + img('ph-' + n + '.webp') + '" alt="" loading="lazy"></div>'; };
