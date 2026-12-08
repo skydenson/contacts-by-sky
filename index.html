@@ -6517,6 +6517,9 @@ html.desk main {
 #tour.lockhole .tspot {
   pointer-events: auto;
 }
+#tour.lockhole .tspot {
+  cursor: pointer;
+}
 #tour .tarrow,
 #tour .tspot {
   position: fixed;
@@ -7229,6 +7232,9 @@ button.acimp {
   opacity: 0.35;
   cursor: not-allowed;
 }
+
+.bnctas { display: flex; gap: 10px; flex-wrap: wrap; }
+.bnctas .btn { min-height: 48px; padding: 0 24px; font-size: 15px; font-weight: 600; border-radius: 999px; }
 /* Landing page */
 html.lpg-on, html.lpg-on body { overflow: hidden; }
 #lpg { position: fixed; inset: 0; z-index: 2147483000; background: #0A0F26; color: #fff; font-family: Inter, system-ui, -apple-system, sans-serif; opacity: 0; transition: opacity .35s ease; }
@@ -12585,11 +12591,11 @@ function liKey(t) {
     }
     function Jt() {
       return p.examples
-        ? '<div class="banner"><span>These are example people and places so you can see how it works. Every person here is made up, none of them are real. Adding your first person, folder or import replaces them.</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm primary" data-act="openimport">Import contacts</button><button class="btn sm" data-act="clearex">Start empty</button><button class="btn sm" data-act="tourstart">Take the tour</button>' +
+        ? '<div class="banner"><span>These are example people and places so you can see how it works. Every person here is made up, none of them are real. Adding your first person, folder or import replaces them.</span><span class="bnctas"><button class="btn primary" data-act="openimport">Import contacts</button><button class="btn" data-act="clearex">Start empty</button><button class="btn" data-act="tourstart">Take the tour</button>' +
             (Io()
-              ? '<a class="btn sm" style="color:inherit;text-decoration:none" href="' +
+              ? '<a class="btn" style="color:inherit;text-decoration:none" href="' +
                 No +
-                '" rel="noopener" download>' +
+                '" rel="noopener">' +
                 l('import', 15) +
                 'Download the app</a>'
               : '') +
@@ -15578,7 +15584,7 @@ function liKey(t) {
                                         ? ''
                                         : '<div class="sec"><span class="ncl">Android app</span><a class="acimp" href="' +
                                           No +
-                                          '" download rel="noopener"><span class="aci apk">' +
+                                          '" rel="noopener"><span class="aci apk">' +
                                           l('phone2', 22) +
                                           '</span><span><b>Download the app</b><span>Get Contacts by Sky on your Android phone. Open the file once it downloads and allow installs from your browser if asked. Sign in with Google there and your contacts follow you.</span></span></a></div>') +
                                       '<div class="sec"><span class="ncl">Import</span>' +
@@ -23736,6 +23742,7 @@ function liKey(t) {
         document.body.appendChild(t),
         document.documentElement.classList.add('touring'),
         t.addEventListener('click', (t) => {
+          if (t.target.closest('.tspot') && t.currentTarget.classList.contains('lockhole')) return void Uo(Ro.i + 1);
           const e = t.target.closest('[data-t]');
           if (!e) return;
           const a = e.dataset.t;
@@ -23807,7 +23814,7 @@ function liKey(t) {
                   Bo +
                   '<span>Import from Google Contacts</span></button>') +
               (Io() ? '<a class="btn" href="' + No + '" rel="noopener">' + l('import', 17) + 'Download the Android app</a>' : '') +
-              '</div>'
+              '<button class="tlink" data-act="landing" data-t="explore">Back to home for more info</button></div>'
             : n.end
               ? '<div class="tend"><button class="gbtn" data-act="gsignin">' +
                 Bo +
@@ -23815,7 +23822,7 @@ function liKey(t) {
                 l('backup', 17) +
                 'Restore a backup<input type="file" id="gatefile" accept=".json,application/json" hidden></label>' +
                 (Io() ? '<a class="btn" href="' + No + '" rel="noopener">' + l('import', 17) + 'Download the Android app</a>' : '') +
-                '<button class="tlink" data-t="explore">Keep exploring the sample</button></div>'
+                '<button class="tlink" data-t="explore">Keep exploring the sample</button><button class="tlink" data-act="landing" data-t="explore">Back to home for more info</button></div>'
               : '<div class="tnav">' +
                 (n.sel
                   ? '<div class="tdots">' +
@@ -23827,7 +23834,7 @@ function liKey(t) {
                 '<div class="tbtns">' +
                 (a ? '<button class="tlink" data-t="back">Back</button>' : '<button class="tlink" data-t="skip">Skip</button>') +
                 (n.wait
-                  ? '<span class="twait">' + l('back', 14) + e(n.hint || 'Your turn') + '</span>'
+                  ? '<span class="twait">' + e(n.hint || 'Your turn') + '</span>'
                   : '<button class="btn primary sm" data-t="next">' + e(n.go || (a === Po.length - 2 ? 'Finish' : 'Next')) + '</button>') +
                 '</div></div>' +
                 (n.sel ? '<button class="tskip" data-t="skip" aria-label="Skip the tour">' + l('x', 16) + '</button>' : '')),
