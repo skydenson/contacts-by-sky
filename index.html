@@ -7313,8 +7313,11 @@ html.lpg-on, html.lpg-on body { overflow: hidden; }
 .lpg-dots { display: flex; justify-content: center; gap: 8px; margin-top: 18px; }
 .lpg-dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(175, 192, 255, 0.3); transition: width .25s ease, background .25s ease; }
 .lpg-dots i.on { width: 24px; border-radius: 4px; background: #f6a56b; }
-.lpg-strip { display: flex; gap: 18px; margin-top: 48px; overflow-x: auto; padding-bottom: 12px; scroll-snap-type: x mandatory; }
-.lpg-strip img { flex: none; width: clamp(200px, 22vw, 260px); height: auto; border-radius: 22px; scroll-snap-align: start; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); }
+.lpg-strip { margin: 48px calc(50% - 50vw) 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.lpg-track { display: flex; gap: 22px; width: max-content; padding: 10px 0 40px; animation: lpgMarq 48s linear infinite; }
+.lpg-strip:hover .lpg-track { animation-play-state: paused; }
+.lpg-strip img { flex: none; width: clamp(200px, 20vw, 260px); height: auto; border-radius: 22px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); }
+@keyframes lpgMarq { to { transform: translateX(calc(-50% - 11px)); } }
 .lpg-feat { display: block; width: 100%; max-width: 1024px; height: auto; margin: 40px auto 0; border-radius: 24px; box-shadow: 0 0 0 1px rgba(175, 192, 255, 0.14), 0 40px 100px rgba(0, 0, 0, 0.5); }
 .lpg-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 44px; text-align: left; }
 .lpg-cards div { padding: 28px; border-radius: 22px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(175, 192, 255, 0.14); }
@@ -7337,6 +7340,7 @@ html.lpg-on, html.lpg-on body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .lpg-win, .lpg-hills path, .lpg-hero > h1, .lpg-hero > .lpg-sub, .lpg-hero > .lpg-ctas { animation: none; opacity: 1; }
   .lpg-rings { animation: none; }
+  .lpg-track { animation: none; }
   #lpg, .lpg-scroll, .lpg-btn { transition: none; }
   .lpg-scroll { scroll-behavior: auto; }
 }
@@ -24357,8 +24361,8 @@ function liKey(t) {
       '<div class="lpg-stage"><div class="lpg-win" id="lpg-win"><img src="' + img('desktop.webp') + '" alt="Contacts by Sky on desktop"></div>' + hills + '</div></section>' +
       '<section class="lpg-sec" id="lpg-features"><span class="lpg-pill">Features</span><h2>Built around where you<br>know people from</h2>' + f + '</section>' +
       '<section class="lpg-sec" id="lpg-designs"><span class="lpg-pill">Designs</span><h2>Four designs. Light or dark.</h2><p class="lpg-lead">One UI, iOS Glassy, Duo Style and Cartographer. Switch any time in settings.</p><div class="lpg-tabs" role="tablist"><button role="tab" aria-selected="true" data-lpg="slide" data-i="0">Light</button><button role="tab" aria-selected="false" data-lpg="slide" data-i="1">Dark</button></div><div class="lpg-slides" id="lpg-slides"><div class="lpg-slide"><img class="lpg-post" src="' + img('Social7.webp') + '" alt="Four designs in light mode" loading="lazy"></div><div class="lpg-slide"><img class="lpg-post" src="' + img('Social8.webp') + '" alt="Designs in dark mode" loading="lazy"></div></div><div class="lpg-dots" aria-hidden="true"><i class="on"></i><i></i></div></section>' +
-      '<section class="lpg-sec"><span class="lpg-pill">On your phone</span><h2>Take it with you</h2><p class="lpg-lead">The same contacts on Android and in your browser.</p><div class="lpg-strip">' + shots.map(function (s) { return '<img src="' + img('shot-' + s + '.webp') + '" alt="" loading="lazy">'; }).join('') + '</div><img class="lpg-feat" src="' + img('FeatureAd.webp') + '" alt="Contacts on Android" loading="lazy"></section>' +
-      '<section class="lpg-sec" id="lpg-private"><span class="lpg-pill">Privacy</span><h2>Private by default</h2><div class="lpg-cards"><div><b>Stays on your device</b><p>Your contacts live on your device unless you choose to sign in.</p></div><div><b>Optional backup</b><p>Sign in with Google for a private backup that follows you to every phone and computer.</p></div><div><b>Never sold</b><p>Your contacts are never sold, shared or used for ads. Delete your account any time.</p></div></div></section>' +
+      '<section class="lpg-sec"><h2>Take it with you</h2><p class="lpg-lead">The same contacts on Android and in your browser.</p><div class="lpg-strip"><div class="lpg-track">' + shots.concat(shots).map(function (s) { return '<img src="' + img('shot-' + s + '.webp') + '" alt="" loading="lazy">'; }).join('') + '</div></div><img class="lpg-feat" src="' + img('FeatureAd.webp') + '" alt="Contacts on Android" loading="lazy"></section>' +
+      '<section class="lpg-sec" id="lpg-private"><h2>Private by default</h2><div class="lpg-cards"><div><b>Stays on your device</b><p>Your contacts live on your device unless you choose to sign in.</p></div><div><b>Optional backup</b><p>Sign in with Google for a private backup that follows you to every phone and computer.</p></div><div><b>Never sold</b><p>Your contacts are never sold, shared or used for ads. Delete your account any time.</p></div></div></section>' +
       '<section class="lpg-end"><div class="lpg-rings" aria-hidden="true"><i></i><i></i><i></i></div><h2>Your people, finally in order.</h2><div class="lpg-ctas"><button class="lpg-btn" data-lpg="tour">Take a tour' + arrow + '</button>' + ig('lpg-btn ghost', 'Follow on Instagram') + '</div></section>' +
       '<footer class="lpg-foot"><span>' + logo + 'Contacts by Sky</span><nav><a href="' + SITE + 'privacy.html" target="_blank" rel="noopener">Privacy</a><a href="' + SITE + 'terms.html" target="_blank" rel="noopener">Terms</a><a href="' + SITE + 'delete-account.html" target="_blank" rel="noopener">Delete account</a>' + (IG ? '<a href="' + IG + '" target="_blank" rel="noopener">Instagram</a>' : '') + '<a href="https://www.skydenson.com" target="_blank" rel="noopener">skydenson.com</a></nav></footer>' +
       '</div>';
