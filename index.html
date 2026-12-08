@@ -7263,7 +7263,7 @@ html.lpg-on, html.lpg-on body { overflow: hidden; }
 .lpg-rings i:nth-child(3) { inset: 330px; border-color: rgba(175, 192, 255, 0.08); }
 .lpg-badge { position: relative; display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.05); font-size: 14px; color: #C9CEE3; }
 .lpg-badge span { padding: 4px 10px; border-radius: 999px; background: #f6a56b; color: #0A0F26; font-weight: 700; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
-.lpg-hero h1 { position: relative; margin-top: 26px; font-size: clamp(44px, 6.2vw, 84px); line-height: 1.02; font-weight: 800; }
+.lpg-hero h1 { position: relative; margin-top: 0; font-size: clamp(44px, 6.2vw, 84px); line-height: 1.02; font-weight: 800; }
 .lpg-hero h1 em { font-style: normal; color: #AFC0FF; }
 .lpg-sub { position: relative; max-width: 640px; margin: 22px auto 0; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.55; color: #C9CEE3; }
 .lpg-ctas { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 34px; }
@@ -7299,6 +7299,7 @@ html.lpg-on, html.lpg-on body { overflow: hidden; }
 .lpg-slides { display: flex; margin: 32px auto 0; max-width: 820px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 28px; }
 .lpg-slides::-webkit-scrollbar { display: none; }
 .lpg-slide { flex: 0 0 100%; scroll-snap-align: center; }
+.lpg-slide .lpg-post { box-shadow: none; border-radius: 0; }
 .lpg-dots { display: flex; justify-content: center; gap: 8px; margin-top: 18px; }
 .lpg-dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(175, 192, 255, 0.3); transition: width .25s ease, background .25s ease; }
 .lpg-dots i.on { width: 24px; border-radius: 4px; background: #f6a56b; }
@@ -24331,16 +24332,15 @@ function liKey(t) {
       '<nav><a href="#lpg-features" data-lpg="go">Features</a><a href="#lpg-designs" data-lpg="go">Designs</a><a href="#lpg-private" data-lpg="go">Privacy</a></nav>' +
       '<div class="lpg-navr">' + ig('lpg-ig', '') + '<button class="lpg-btn sm" data-lpg="enter">Open Contacts' + arrow + '</button></div></header>' +
       '<section class="lpg-hero"><div class="lpg-rings" aria-hidden="true"><i></i><i></i><i></i></div>' +
-      '<span class="lpg-badge"><span>Free</span>Private by default</span>' +
-      '<h1>Everyone you know,<br><em>sorted by where you met.</em></h1>' +
+            '<h1>Everyone you know,<br><em>sorted by where you met.</em></h1>' +
       '<p class="lpg-sub">Contacts by Sky turns your address book into places, schools and groups, with maps, orbits and four designs to make it yours.</p>' +
-      '<div class="lpg-ctas"><button class="lpg-btn" data-lpg="enter">Open your contacts' + arrow + '</button><a class="lpg-btn ghost" href="' + SITE + 'contacts-by-sky.apk" rel="noopener">' + dl + 'Get the Android app</a></div>' +
+      '<div class="lpg-ctas"><button class="lpg-btn" data-lpg="tour">Take a tour' + arrow + '</button><a class="lpg-btn ghost" href="' + SITE + 'contacts-by-sky.apk" rel="noopener">' + dl + 'Get the Android app</a></div>' +
       '<div class="lpg-win" id="lpg-win"><div class="lpg-bar"><i></i><i></i><i></i><span>Contacts by Sky</span></div><img src="' + img('desktop.webp') + '" alt="Contacts by Sky on desktop"></div></section>' +
       '<section class="lpg-sec" id="lpg-features"><span class="lpg-pill">Features</span><h2>Built around where you<br>know people from</h2>' + f + '</section>' +
       '<section class="lpg-sec" id="lpg-designs"><span class="lpg-pill">Designs</span><h2>Four designs. Light or dark.</h2><p class="lpg-lead">One UI, iOS Glassy, Duo Style and Cartographer. Switch any time in settings.</p><div class="lpg-tabs" role="tablist"><button role="tab" aria-selected="true" data-lpg="slide" data-i="0">Light</button><button role="tab" aria-selected="false" data-lpg="slide" data-i="1">Dark</button></div><div class="lpg-slides" id="lpg-slides"><div class="lpg-slide"><img class="lpg-post" src="' + img('Social7.webp') + '" alt="Four designs in light mode" loading="lazy"></div><div class="lpg-slide"><img class="lpg-post" src="' + img('Social8.webp') + '" alt="Designs in dark mode" loading="lazy"></div></div><div class="lpg-dots" aria-hidden="true"><i class="on"></i><i></i></div></section>' +
       '<section class="lpg-sec"><span class="lpg-pill">On your phone</span><h2>Take it with you</h2><p class="lpg-lead">The same contacts on Android and in your browser.</p><div class="lpg-strip">' + shots.map(function (s) { return '<img src="' + img('shot-' + s + '.webp') + '" alt="" loading="lazy">'; }).join('') + '</div><img class="lpg-feat" src="' + img('FeatureAd.webp') + '" alt="Contacts on Android" loading="lazy"></section>' +
       '<section class="lpg-sec" id="lpg-private"><span class="lpg-pill">Privacy</span><h2>Private by default</h2><div class="lpg-cards"><div><b>Stays on your device</b><p>Your contacts live on your device unless you choose to sign in.</p></div><div><b>Optional backup</b><p>Sign in with Google for a private backup that follows you to every phone and computer.</p></div><div><b>Never sold</b><p>Your contacts are never sold, shared or used for ads. Delete your account any time.</p></div></div></section>' +
-      '<section class="lpg-end"><div class="lpg-rings" aria-hidden="true"><i></i><i></i><i></i></div><h2>Your people, finally in order.</h2><div class="lpg-ctas"><button class="lpg-btn" data-lpg="enter">Open your contacts' + arrow + '</button>' + ig('lpg-btn ghost', 'Follow on Instagram') + '</div></section>' +
+      '<section class="lpg-end"><div class="lpg-rings" aria-hidden="true"><i></i><i></i><i></i></div><h2>Your people, finally in order.</h2><div class="lpg-ctas"><button class="lpg-btn" data-lpg="tour">Take a tour' + arrow + '</button>' + ig('lpg-btn ghost', 'Follow on Instagram') + '</div></section>' +
       '<footer class="lpg-foot"><span>' + logo + 'Contacts by Sky</span><nav><a href="' + SITE + 'privacy.html" target="_blank" rel="noopener">Privacy</a><a href="' + SITE + 'terms.html" target="_blank" rel="noopener">Terms</a><a href="' + SITE + 'delete-account.html" target="_blank" rel="noopener">Delete account</a>' + (IG ? '<a href="' + IG + '" target="_blank" rel="noopener">Instagram</a>' : '') + '<a href="https://www.skydenson.com" target="_blank" rel="noopener">skydenson.com</a></nav></footer>' +
       '</div>';
   }
@@ -24376,10 +24376,10 @@ function liKey(t) {
     document.documentElement.classList.remove('lpg-on');
     e.remove();
   }
-  function enter() {
+  function enter(after) {
     var win = document.getElementById('lpg-win');
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!win || reduce) { el.classList.add('out'); setTimeout(close, 300); return; }
+    if (!win || reduce) { el.classList.add('out'); setTimeout(function () { close(); after && after(); }, 300); return; }
     var sc = el.querySelector('.lpg-scroll');
     var r = win.getBoundingClientRect();
     var ghost = win.cloneNode(true);
@@ -24391,13 +24391,14 @@ function liKey(t) {
     ghost.getBoundingClientRect();
     ghost.classList.add('go');
     setTimeout(function () { el && el.classList.add('out'); }, 760);
-    setTimeout(close, 1100);
+    setTimeout(function () { close(); after && after(); }, 1100);
   }
   function onClick(e) {
     var a = e.target.closest('[data-lpg]');
     if (!a) return;
     var k = a.getAttribute('data-lpg');
     if (k === 'enter') { e.preventDefault(); enter(); }
+    else if (k === 'tour') { e.preventDefault(); enter(function () { var x = document.createElement('button'); x.hidden = true; x.setAttribute('data-act', 'tourstart'); document.body.appendChild(x); x.click(); x.remove(); }); }
     else if (k === 'go') { e.preventDefault(); var t = el.querySelector(a.getAttribute('href')); t && t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     else if (k === 'slide') { var sl = el.querySelector('#lpg-slides'); sl.scrollTo({ left: sl.clientWidth * +a.getAttribute('data-i'), behavior: 'smooth' }); }
     else if (k === 'top') { e.preventDefault(); el.querySelector('.lpg-scroll').scrollTo({ top: 0, behavior: 'smooth' }); }
