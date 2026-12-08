@@ -7308,7 +7308,7 @@ html.lpg-on, html.lpg-on body { overflow: hidden; }
 .lpg-row { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 72px); align-items: center; margin-top: clamp(56px, 8vh, 96px); text-align: left; }
 .lpg-row.flip .lpg-vis { order: 2; }
 .lpg-vis { position: relative; width: 100%; max-width: 580px; aspect-ratio: 1 / 1.08; margin: 0 auto; perspective: 1800px; border-radius: 36px; background: radial-gradient(70% 70% at 50% 45%, var(--tint) 0%, rgba(10, 15, 38, 0) 72%); }
-.lpg-ph { position: absolute; top: 6%; width: 40%; aspect-ratio: 1080 / 2440; padding-top: 4.2%; border-radius: 38px; overflow: hidden; background: var(--bg); box-shadow: 0 0 0 8px #1A2147, 0 0 0 9px rgba(175, 192, 255, 0.18), 0 50px 100px rgba(0, 0, 0, 0.6); transition: transform 1.1s cubic-bezier(.16, 1, .3, 1), opacity 1s ease; opacity: 0; }
+.lpg-ph { position: absolute; top: 6%; width: 40%; aspect-ratio: 1080 / 2440; padding-top: 4.2%; border-radius: 11% / 4.6%; overflow: hidden; background: var(--bg); box-shadow: 0 0 0 6px #1A2147, 0 0 0 7px rgba(175, 192, 255, 0.18), 0 50px 100px rgba(0, 0, 0, 0.6); transition: transform 1.1s cubic-bezier(.16, 1, .3, 1), opacity 1s ease; opacity: 0; }
 .lpg-ph::before { content: ''; position: absolute; left: 50%; top: 1.6%; width: 4.6%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: #05060c; }
 .lpg-ph img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .lpg-ph.front { left: 46%; z-index: 2; transform: translateY(80px) rotateY(-18deg) rotateX(8deg) rotateZ(5deg); }
