@@ -23315,7 +23315,9 @@ function liKey(t) {
           t('au', 'Australia', 'town'),
           t('mx', 'Mexico', 'town'),
           t('pt', 'Portugal', 'town'),
-          t('ucla', 'UCLA', 'school', 'la', { mono: 'UCLA', pin: !0 }),
+          t('oh', 'Ohio', 'town'),
+          t('cmh', 'Columbus', 'town', 'oh'),
+          t('osu', 'Ohio State', 'school', 'cmh', { mono: 'OSU', pin: !0 }),
           t('col', 'Columbia', 'school', 'ny', { mono: 'Columbia' }),
           t('hvd', 'Harvard', 'school', 'bos', { mono: 'Harvard' }),
           t('spo', 'Sciences Po', 'school', 'par'),
@@ -23382,11 +23384,11 @@ function liKey(t) {
           ['Grace Liu', 'Design lead', '+1 (628) 555-0131', ['gg'], 0],
           ['Mateo Ruiz', 'Former roommate', '+1 (415) 555-0168', ['sf', 'trv'], 0],
           ['Dana Whitfield', 'Photographer', '+1 (310) 555-0164', ['la', 'trv'], 0],
-          ['Gus Petrakis', 'Chef', '+1 (213) 555-0177', ['ucla'], 0],
-          ['Sam Whitaker', 'Film producer', '+1 (323) 555-0171', ['ucla'], 0],
-          ['Jasmine Reyes', 'UCLA roommate', '+1 (424) 555-0147', ['ucla', 'wed'], 1],
-          ['Noah Kim', 'Teaching assistant', '+1 (310) 555-0190', ['ucla'], 0],
-          ['Ava Thompson', 'Lab partner', '+1 (213) 555-0129', ['ucla'], 0],
+          ['Gus Petrakis', 'Chef', '+1 (614) 555-0177', ['osu'], 0],
+          ['Sam Whitaker', 'Film producer', '+1 (614) 555-0171', ['osu'], 0],
+          ['Jasmine Reyes', 'Ohio State roommate', '+1 (614) 555-0147', ['osu', 'wed'], 1],
+          ['Noah Kim', 'Teaching assistant', '+1 (614) 555-0190', ['osu'], 0],
+          ['Ava Thompson', 'Lab partner', '+1 (614) 555-0129', ['osu'], 0],
           ['Elias Fontaine', 'MBA candidate', '+1 (617) 555-0121', ['hvd'], 0],
           ['Omar Siddiqui', 'Professor', '+1 (617) 555-0139', ['hvd'], 0],
           ['Tess Okoye', 'Climate researcher', '+1 (617) 555-0109', ['hvd', 'bos'], 0],
@@ -23423,11 +23425,12 @@ function liKey(t) {
         'f-col': 'New York',
         'f-ark': 'New York',
         'f-gg': 'California',
-        'f-ucla': 'California',
+        'f-osu': 'Ohio',
+        'f-cmh': 'Ohio',
         'f-spo': 'France',
         'f-ttl': 'Japan',
       });
-      const o = { col: 'ny', ark: 'ny', gg: 'sf', hvd: 'bos', ucla: 'la', spo: 'par', ttl: 'tyo' };
+      const o = { col: 'ny', ark: 'ny', gg: 'sf', hvd: 'bos', osu: 'cmh', cmh: 'oh', spo: 'par', ttl: 'tyo' };
       return (
         s.forEach((t) =>
           t.folders.slice().forEach((e) => {
