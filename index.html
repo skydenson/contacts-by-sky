@@ -14066,11 +14066,22 @@ function liKey(t) {
           pa
         );
       })();
+      const cnt = new Map();
+      p.contacts.forEach((c) => {
+          if (c.me) return;
+          const ks = new Set();
+          (c.phones || []).forEach((ph) => {
+            const r = Rt(ph);
+            r && r.key && ks.add(r.key);
+          });
+          ks.forEach((k) => cnt.set(k, (cnt.get(k) || 0) + 1));
+        });
+      const byFit = (x, y) => (cnt.get(y.key) || 0) - (cnt.get(x.key) || 0) || x.n.localeCompare(y.n);
       if (t) {
-        const e = n.filter((e) => e.n.toLowerCase().startsWith(t)),
-          a = n.filter((e) => !e.n.toLowerCase().startsWith(t) && e.n.toLowerCase().includes(t));
+        const e = n.filter((e) => e.n.toLowerCase().startsWith(t)).sort(byFit),
+          a = n.filter((e) => !e.n.toLowerCase().startsWith(t) && e.n.toLowerCase().includes(t)).sort(byFit);
         n = e.concat(a);
-      }
+      } else n = n.slice().sort(byFit);
       return t && 1 === n.length && n[0].n.toLowerCase() === t
         ? ''
         : n
@@ -14100,6 +14111,7 @@ function liKey(t) {
                 e(t.n) +
                 '</b><small>' +
                 t.t +
+                (cnt.get(t.key) ? ' · ' + cnt.get(t.key) + (1 === cnt.get(t.key) ? ' contact' : ' contacts') : '') +
                 (a.has(t.n.toLowerCase()) ? ' · already a label' : '') +
                 '</small></span></button>'
               );
