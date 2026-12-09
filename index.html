@@ -7247,6 +7247,8 @@ html.cbs-embed .orbwrap { animation: cbsEmbIn 0.6s ease both; }
 @keyframes cbsEmbIn { from { opacity: 0; } to { opacity: 1; } }
 
 .savecard .who span.ok { color: var(--good); font-weight: 600; }
+.geo.on { border-color: var(--accent); box-shadow: 0 0 0 1.5px var(--accent) inset; background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.geo.on .gt small { color: var(--accent); }
 /* Landing page */
 html.lpg-on, html.lpg-on body { overflow: hidden; }
 #lpg { position: fixed; inset: 0; z-index: 2147483000; background: #0A0F26; color: #fff; font-family: Inter, system-ui, -apple-system, sans-serif; opacity: 0; transition: opacity .35s ease; }
@@ -12288,16 +12290,20 @@ function liKey(t) {
       }
       return !1;
     }
-    function Ft(t) {
+    function Fk(t) {
+      if (t.gk && qt(t.gk)) return t.gk;
       const e = [t.name].concat(t.aka || []);
       for (const a of e) {
         const e = Nt(a);
         let n = It()[e];
         n && 'C' === n[0] && window.GEOX.S[n.slice(2)] && jt(t) && (n = 'S:' + n.slice(2)), 'C:Georgia' === n && jt(t) && (n = 'S:Georgia');
-        const s = qt(n);
-        if (s) return s;
+        if (qt(n)) return n;
       }
       return null;
+    }
+    function Ft(t) {
+      const e = Fk(t);
+      return e ? qt(e) : null;
     }
     const Dt = {
         1: 'United States',
@@ -14049,7 +14055,13 @@ function liKey(t) {
       t = String(t || '')
         .trim()
         .toLowerCase();
-      const a = new Set(p.folders.map((t) => t.name.toLowerCase()));
+      const a = new Set(),
+        cur = u.fd && u.fd.gk && u.fd.name.trim().toLowerCase() === u.fd.gk.slice(2).toLowerCase() ? u.fd.gk : null;
+      p.folders.forEach((f) => {
+        if (u.fd && f.id === u.fd.id) return;
+        const k = Fk(f);
+        k && a.add(k);
+      });
       let n = (function () {
         if (pa) return pa;
         const t = window.GEOX || { C: {}, S: {} };
@@ -14082,7 +14094,7 @@ function liKey(t) {
           a = n.filter((e) => !e.n.toLowerCase().startsWith(t) && e.n.toLowerCase().includes(t)).sort(byFit);
         n = e.concat(a);
       } else n = n.slice().sort(byFit);
-      return t && 1 === n.length && n[0].n.toLowerCase() === t
+      return t && 1 === n.length && n[0].n.toLowerCase() === t && !cur
         ? ''
         : n
             .slice(0, 80)
@@ -14103,7 +14115,13 @@ function liKey(t) {
                     '"/></svg>'
                   : '';
               return (
-                '<button class="geo" data-act="fdgeo" data-n="' +
+                '<button class="geo' +
+                (cur === t.key ? ' on' : '') +
+                '" data-act="fdgeo" data-k="' +
+                t.key +
+                '" aria-pressed="' +
+                (cur === t.key) +
+                '" data-n="' +
                 e(t.n) +
                 '"><span class="gs">' +
                 o +
@@ -14112,7 +14130,7 @@ function liKey(t) {
                 '</b><small>' +
                 t.t +
                 (cnt.get(t.key) ? ' · ' + cnt.get(t.key) + (1 === cnt.get(t.key) ? ' contact' : ' contacts') : '') +
-                (a.has(t.n.toLowerCase()) ? ' · already a label' : '') +
+                (a.has(t.key) ? ' · already a label' : '') +
                 '</small></span></button>'
               );
             })
@@ -18367,7 +18385,7 @@ function liKey(t) {
           const t = it(d);
           if (t) {
             const e = void 0 !== t.mono ? t.mono : (Et(t) || {}).t || '';
-            (u.fd = { id: t.id, name: t.name, kind: t.kind, y0: t.y0, y1: t.y1, ps: t.ps.slice(), mono: e, mono0: e }),
+            (u.fd = { id: t.id, name: t.name, kind: t.kind, y0: t.y0, y1: t.y1, ps: t.ps.slice(), mono: e, mono0: e, gk: t.gk || Fk(t) || '' }),
               va({ type: 'folder' });
           }
           break;
@@ -18392,7 +18410,7 @@ function liKey(t) {
           u.fd && ((u.fd.kind = r.dataset.k), ga());
           break;
         case 'fdgeo':
-          u.fd && ((u.fd.name = r.dataset.n), (u.fd.kind = 'town'), ga());
+          u.fd && ((u.fd.name = r.dataset.n), (u.fd.gk = r.dataset.k || ''), (u.fd.kind = 'town'), ga());
           break;
         case 'fdsave':
           if (u.fd) {
@@ -18407,6 +18425,7 @@ function liKey(t) {
               if (t) {
                 (t.name = n),
                   (t.kind = e.kind),
+                  e.gk && 'town' === e.kind && n.toLowerCase() === e.gk.slice(2).toLowerCase() ? (t.gk = e.gk) : delete t.gk,
                   (t.y0 = e.y0.trim()),
                   (t.y1 = e.y1.trim()),
                   (t.ps = e.ps.filter((e) => e !== t.id && it(e)));
@@ -18418,6 +18437,7 @@ function liKey(t) {
               on();
               const s = { id: 'f-' + a(), name: n, kind: e.kind, ps: e.ps.filter(it), y0: e.y0.trim(), y1: e.y1.trim() };
               String(e.mono || '').trim() && (s.mono = e.mono.trim()),
+                e.gk && 'town' === e.kind && n.toLowerCase() === e.gk.slice(2).toLowerCase() && (s.gk = e.gk),
                 p.folders.push(s),
                 Wt(s),
                 Y(),
@@ -19856,7 +19876,8 @@ function liKey(t) {
         if ('opt-groups' === a.id) return void (u.imp.groups = a.checked);
         if ('fd-addp' === a.id && u.fd) return a.value && !u.fd.ps.includes(a.value) && u.fd.ps.push(a.value), void ga();
         if (void 0 !== a.dataset.fd && u.fd) {
-          if (((u.fd[a.dataset.fd] = a.value), 'name' === a.dataset.fd && 'town' === u.fd.kind)) {
+          const same = u.fd[a.dataset.fd] === a.value;
+          if (((u.fd[a.dataset.fd] = a.value), !same && 'name' === a.dataset.fd && 'town' === u.fd.kind)) {
             const e = t('#fd-geo');
             e && (e.innerHTML = ua(a.value));
           }
@@ -20030,7 +20051,8 @@ function liKey(t) {
             a && (a.innerHTML = ca(u.d));
           }
         } else if (void 0 !== s.dataset.fd && u.fd && 'SELECT' !== s.tagName) {
-          if (((u.fd[s.dataset.fd] = s.value), 'name' === s.dataset.fd && 'town' === u.fd.kind)) {
+          const same = u.fd[s.dataset.fd] === s.value;
+          if (((u.fd[s.dataset.fd] = s.value), !same && 'name' === s.dataset.fd && 'town' === u.fd.kind)) {
             const e = t('#fd-geo');
             e && (e.innerHTML = ua(s.value));
           }
