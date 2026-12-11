@@ -7249,6 +7249,41 @@ html.cbs-embed .orbwrap { animation: cbsEmbIn 0.6s ease both; }
 .savecard .who span.ok { color: var(--good); font-weight: 600; }
 .geo.on { border-color: var(--accent); box-shadow: 0 0 0 1.5px var(--accent) inset; background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
 .geo.on .gt small { color: var(--accent); }
+
+/* hold a folder to move it */
+.fcard[data-act="folder"] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.fcard.fm-hold { transition: transform 2.6s cubic-bezier(.2, .7, .2, 1); transform: scale(.97); }
+html.fmove .fcard { touch-action: none; }
+html.fmove .fcard.fm-lift { position: relative; z-index: 60; transition: box-shadow .2s; }
+html.fmove .fcard.fm-over { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+#fmbar { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 12px); transform: translateX(-50%); z-index: 2000; display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 18px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); white-space: nowrap; animation: fmBarIn .3s ease both; }
+#fmbar b { font-weight: 700; }
+#fmbar button { border: 0; border-radius: 999px; padding: 8px 14px; background: var(--accent); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+@keyframes fmBarIn { from { opacity: 0; transform: translate(-50%, -12px); } }
+
+/* Glassy: iOS home screen jiggle */
+html[data-ui="ios"].fmove .fcard[data-act="folder"]:not(.fm-lift) { animation: fmJiggle .26s ease-in-out infinite alternate; animation-delay: var(--fmd, 0s); }
+html[data-ui="ios"].fmove .fcard.fm-lift { transform-origin: center; box-shadow: 0 22px 50px rgba(0, 0, 0, .35); scale: 1.06; }
+@keyframes fmJiggle { from { rotate: -1.3deg; } to { rotate: 1.3deg; } }
+
+/* One UI: Samsung and Material lift, the rest settle back */
+html[data-ui="oneui"].fmove .fcard[data-act="folder"]:not(.fm-lift) { scale: .95; opacity: .8; transition: scale .3s cubic-bezier(.2, 0, 0, 1), opacity .3s; }
+html[data-ui="oneui"].fmove .fcard.fm-over { scale: 1; opacity: 1; }
+html[data-ui="oneui"].fmove .fcard.fm-lift { scale: 1.05; box-shadow: 0 16px 40px rgba(0, 0, 0, .35); animation: fmPop .35s cubic-bezier(.2, 0, 0, 1.4); }
+@keyframes fmPop { from { scale: 1; } }
+
+/* Duo: springy hop */
+html[data-ui="duo"].fmove .fcard[data-act="folder"]:not(.fm-lift) { animation: fmHop .9s cubic-bezier(.3, 0, .3, 1) infinite; animation-delay: var(--fmd, 0s); }
+html[data-ui="duo"].fmove .fcard.fm-lift { scale: 1.08; rotate: -2deg; box-shadow: 0 8px 0 rgba(0, 0, 0, .25); animation: fmPop .4s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes fmHop { 0%, 60%, 100% { translate: 0 0; } 30% { translate: 0 -4px; } }
+
+/* Travel Atlas: picked up like a paper card */
+html[data-ui="atlas"].fmove .fcard[data-act="folder"]:not(.fm-lift) { animation: fmSway 1.6s ease-in-out infinite alternate; animation-delay: var(--fmd, 0s); outline: 1.5px dashed color-mix(in srgb, var(--ink) 35%, transparent); outline-offset: 3px; }
+html[data-ui="atlas"].fmove .fcard.fm-lift { rotate: -3deg; scale: 1.04; box-shadow: 6px 14px 0 rgba(60, 40, 20, .25); }
+html[data-ui="atlas"].fmove .fcard.fm-over { outline-style: solid; outline-color: var(--accent); }
+@keyframes fmSway { from { rotate: -.5deg; } to { rotate: .5deg; } }
+
+html.nomotion.fmove .fcard { animation: none !important; }
 /* Landing page */
 html.lpg-on, html.lpg-on body { overflow: hidden; }
 #lpg { position: fixed; inset: 0; z-index: 2147483000; background: #0A0F26; color: #fff; font-family: Inter, system-ui, -apple-system, sans-serif; opacity: 0; transition: opacity .35s ease; }
@@ -18056,6 +18091,136 @@ function liKey(t) {
       (u.fd = { id: null, name: '', kind: t && it(t) ? it(t).kind : 'town', y0: '', y1: '', ps: t && it(t) ? [t] : [] }),
         va({ type: 'folder' });
     }
+    const Fm = { t: 0, card: null, id: null, x: 0, y: 0, on: !1, drag: !1, over: null, eat: !1 };
+    function fmAnc(t, e) {
+      const a = [t], n = new Set();
+      for (; a.length; ) {
+        const t = a.shift();
+        if (t === e) return !0;
+        if (n.has(t)) continue;
+        n.add(t);
+        const s = it(t);
+        s && s.ps.forEach((t) => a.push(t));
+      }
+      return !1;
+    }
+    function fmEnd() {
+      clearTimeout(Fm.t);
+      document.documentElement.classList.remove('fmove');
+      document.querySelectorAll('.fcard.fm-lift,.fcard.fm-over,.fcard.fm-hold').forEach((t) => {
+        t.classList.remove('fm-lift', 'fm-over', 'fm-hold'), (t.style.transform = ''), t.style.removeProperty('--fmd');
+      });
+      const t = document.getElementById('fmbar');
+      t && t.remove(), (Fm.on = Fm.drag = !1), (Fm.card = Fm.id = Fm.over = null);
+    }
+    function fmDrop(t) {
+      const e = it(Fm.id), a = it(t);
+      if (!e || !a || t === e.id) return void fmEnd();
+      if (fmAnc(t, e.id)) return fmEnd(), void sn("Can't move a folder inside itself");
+      const n = 'folder' === u.view && u.fid && u.fid !== 'fav' ? u.fid : null,
+        s = e.ps.slice();
+      (e.ps = e.ps.filter((t) => t !== n && t !== a.id).concat(a.id)), fmEnd(), P(14), Y(), Ga();
+      sn('Moved ' + e.name + ' into ' + a.name, () => {
+        const t = it(e.id);
+        t && ((t.ps = s), Y(), Ga());
+      });
+    }
+    function fmStart() {
+      const t = Fm.card;
+      if (!t || !t.isConnected) return;
+      (Fm.on = !0), (Fm.eat = !0), P(30);
+      const e = document.documentElement;
+      e.classList.add('fmove'),
+        t.classList.remove('fm-hold'),
+        t.classList.add('fm-lift'),
+        document.querySelectorAll('.fcard[data-act="folder"]').forEach((t, e) => t.style.setProperty('--fmd', (e % 4) * -0.07 + 's'));
+      const a = it(Fm.id), n = document.createElement('div');
+      (n.id = 'fmbar'),
+        (n.innerHTML = '<span>Move <b>' + (a ? a.name.replace(/[&<>"]/g, '') : '') + '</b> into a folder</span><button type="button">Done</button>'),
+        n.querySelector('button').addEventListener('click', (t) => {
+          t.stopPropagation(), fmEnd();
+        }),
+        document.body.appendChild(n);
+    }
+    document.addEventListener(
+      'pointerdown',
+      (t) => {
+        if (Fm.on) return;
+        const e = t.target.closest('.fcard[data-act="folder"]');
+        !e ||
+          (t.pointerType === 'mouse' && 0 !== t.button) ||
+          u.selecting ||
+          u.sheet ||
+          (p.examples && 0) ||
+          ((Fm.card = e),
+          (Fm.id = e.dataset.id),
+          (Fm.x = t.clientX),
+          (Fm.y = t.clientY),
+          clearTimeout(Fm.t),
+          (Fm.t = setTimeout(() => {
+            e.classList.add('fm-hold');
+          }, 350)),
+          (Fm.t2 = setTimeout(fmStart, 3e3)));
+      },
+      !0,
+    );
+    const fmCancelHold = () => {
+      clearTimeout(Fm.t), clearTimeout(Fm.t2), Fm.card && !Fm.on && (Fm.card.classList.remove('fm-hold'), (Fm.card = null));
+    };
+    document.addEventListener(
+      'pointermove',
+      (t) => {
+        if (!Fm.card) return;
+        const e = t.clientX - Fm.x, a = t.clientY - Fm.y;
+        if (!Fm.on) return void (Math.hypot(e, a) > 10 && fmCancelHold());
+        if (!Fm.drag && Math.hypot(e, a) < 6) return;
+        (Fm.drag = !0), t.cancelable && t.preventDefault(), (Fm.card.style.transform = 'translate(' + e + 'px,' + a + 'px)');
+        Fm.card.style.pointerEvents = 'none';
+        const n = document.elementFromPoint(t.clientX, t.clientY);
+        Fm.card.style.pointerEvents = '';
+        const s = n && n.closest('.fcard[data-act="folder"]'),
+          o = s && s !== Fm.card ? s : null;
+        o !== Fm.over && (Fm.over && Fm.over.classList.remove('fm-over'), (Fm.over = o), o && (o.classList.add('fm-over'), P(6)));
+      },
+      { passive: !1 },
+    );
+    const fmUp = () => {
+      if (!Fm.on) return fmCancelHold();
+      if (Fm.drag) {
+        const t = Fm.over;
+        t ? fmDrop(t.dataset.id) : (Fm.card && (Fm.card.style.transform = ''), (Fm.drag = !1));
+      }
+    };
+    document.addEventListener('pointerup', fmUp, !0), document.addEventListener('pointercancel', fmUp, !0);
+    document.addEventListener(
+      'contextmenu',
+      (t) => {
+        t.target.closest('.fcard[data-act="folder"]') && t.preventDefault();
+      },
+      !0,
+    );
+    document.addEventListener(
+      'click',
+      (t) => {
+        if (Fm.eat && !Fm.drag && Fm.on && t.target.closest('.fcard.fm-lift')) return t.stopPropagation(), t.preventDefault(), void (Fm.eat = !1);
+        if (!Fm.on) return;
+        if (t.target.closest('#fmbar')) return;
+        t.stopPropagation(), t.preventDefault();
+        const e = t.target.closest('.fcard[data-act="folder"]');
+        e && !e.classList.contains('fm-lift') ? fmDrop(e.dataset.id) : e || fmEnd();
+      },
+      !0,
+    );
+    document.addEventListener('keydown', (t) => {
+      'Escape' === t.key && Fm.on && fmEnd();
+    });
+    document.addEventListener(
+      'touchmove',
+      (t) => {
+        Fm.on && t.cancelable && t.preventDefault();
+      },
+      { passive: !1 },
+    );
     document.addEventListener('click', (i) => {
       const r = i.target.closest('[data-act]');
       if (!r)
