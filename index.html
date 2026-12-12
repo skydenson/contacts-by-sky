@@ -7284,6 +7284,148 @@ html[data-ui="atlas"].fmove .fcard.fm-over { outline-style: solid; outline-color
 @keyframes fmSway { from { rotate: -.5deg; } to { rotate: .5deg; } }
 
 html.nomotion.fmove .fcard { animation: none !important; }
+
+/* ===== micro animations, tuned per design ===== */
+:root { --fx-ease: cubic-bezier(.2, 0, 0, 1); --fx-spring: cubic-bezier(.2, 0, 0, 1.25); --fx-dur: .36s; }
+html[data-ui="ios"] { --fx-ease: cubic-bezier(.32, .72, 0, 1); --fx-spring: cubic-bezier(.32, .72, .25, 1.18); --fx-dur: .44s; }
+html[data-ui="duo"] { --fx-ease: cubic-bezier(.34, 1.56, .64, 1); --fx-spring: cubic-bezier(.34, 1.8, .64, 1); --fx-dur: .46s; }
+html[data-ui="atlas"] { --fx-ease: cubic-bezier(.4, 0, .2, 1); --fx-spring: cubic-bezier(.4, 0, .2, 1.05); --fx-dur: .55s; }
+
+/* 1 number pop-in */
+.num.fxpop .dg { display: inline-block; animation: fxDigit var(--fx-dur) var(--fx-spring) both; animation-delay: calc(var(--i) * 45ms); }
+@keyframes fxDigit { from { opacity: 0; transform: translateY(.5em) scale(.6); filter: blur(3px); } }
+html[data-ui="atlas"] .num.fxpop .dg { animation-name: fxDigitInk; }
+@keyframes fxDigitInk { from { opacity: 0; filter: blur(1.5px); } }
+
+/* 2 text state swaps */
+.savest { position: relative; display: inline-grid; overflow: hidden; vertical-align: bottom; }
+.savest > * { grid-area: 1 / 1; }
+.savest .fxout { animation: fxSwapOut .3s var(--fx-ease) forwards; }
+.savest .fxin > * { display: inline-block; animation: fxSwapIn var(--fx-dur) var(--fx-spring) both; }
+@keyframes fxSwapOut { to { opacity: 0; transform: translateY(-100%); filter: blur(2px); } }
+@keyframes fxSwapIn { from { opacity: 0; transform: translateY(100%); filter: blur(2px); } }
+
+/* 3 gooey plus reveal */
+.fxgoo { position: fixed; inset: 0; pointer-events: none; z-index: 30; filter: url(#fxgoo); }
+#fxgoosvg { position: absolute; width: 0; height: 0; }
+.fxgoo i { position: fixed; border-radius: 18px; background: var(--accent); }
+.fxgoo i.m { border-radius: 22px; transform-origin: var(--ox) var(--oy); animation: fxGooGrow .55s var(--fx-ease) both; }
+@keyframes fxGooGrow { 0% { transform: scale(.08); opacity: 1; } 55% { opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+#menu.fxgooin { animation: fxGooMenu .55s var(--fx-ease) both; transform-origin: bottom right; }
+@keyframes fxGooMenu { 0%, 30% { opacity: 0; transform: scale(.92); } }
+#menu.fxgooin > * { animation: fxGooItem .45s var(--fx-spring) both; }
+#menu.fxgooin > :nth-last-child(1) { animation-delay: .16s; } #menu.fxgooin > :nth-last-child(2) { animation-delay: .19s; }
+#menu.fxgooin > :nth-last-child(3) { animation-delay: .22s; } #menu.fxgooin > :nth-last-child(4) { animation-delay: .25s; }
+#menu.fxgooin > :nth-last-child(5) { animation-delay: .28s; } #menu.fxgooin > :nth-last-child(n+6) { animation-delay: .31s; }
+@keyframes fxGooItem { from { opacity: 0; transform: translateY(10px); } }
+
+/* 4 icon swap and 11 like button */
+.fxswap svg { animation: fxIcon var(--fx-dur) var(--fx-spring) both; }
+@keyframes fxIcon { from { opacity: 0; transform: rotate(-90deg) scale(.4); filter: blur(2px); } }
+.fxlike { position: relative; }
+.fxlike svg { animation: fxLike .5s var(--fx-spring) both; }
+@keyframes fxLike { 0% { transform: scale(.4); } 50% { transform: scale(1.3); } 100% { transform: scale(1); } }
+.fxburst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.fxburst b { position: absolute; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #f5b62a; transform: rotate(var(--a)) translateY(0); animation: fxBurst .6s var(--fx-ease) forwards; }
+.fxburst b:nth-child(even) { background: var(--accent); width: 4px; height: 4px; }
+@keyframes fxBurst { 60% { opacity: 1; } to { transform: rotate(var(--a)) translateY(-22px) scale(.3); opacity: 0; } }
+html[data-ui="atlas"] .fxburst b { border-radius: 1px; }
+
+/* 5 success check in toasts */
+.tchk { display: grid; place-items: center; color: #3ccf7f; margin-right: -4px; }
+.tchk circle { stroke-dasharray: 64; stroke-dashoffset: 64; animation: fxDraw .45s var(--fx-ease) .05s forwards; }
+.tchk path { stroke-dasharray: 20; stroke-dashoffset: 20; animation: fxDraw .3s var(--fx-ease) .35s forwards; }
+@keyframes fxDraw { to { stroke-dashoffset: 0; } }
+
+/* 6 avatar group hover */
+.cohead .faces > * { transition: margin var(--fx-dur) var(--fx-spring), transform var(--fx-dur) var(--fx-spring); }
+@media (hover: hover) {
+  .cocard:hover .cohead .faces > * { margin-left: 2px; }
+  .cocard:hover .cohead .faces > :nth-child(odd) { transform: translateY(-2px); }
+}
+
+/* 7 card stack hover (desktop) */
+@media (hover: hover) and (pointer: fine) {
+  .fcard[data-act="folder"] { transition: transform var(--fx-dur) var(--fx-spring), box-shadow var(--fx-dur) var(--fx-ease); }
+  .fcard[data-act="folder"]:hover { transform: translateY(-3px); box-shadow: 0 6px 0 -3px color-mix(in srgb, var(--surface) 92%, var(--ink)), 0 12px 0 -6px color-mix(in srgb, var(--surface) 82%, var(--ink)), 0 18px 30px -12px rgba(0, 0, 0, .35); }
+  html[data-ui="atlas"] .fcard[data-act="folder"]:hover { transform: translateY(-2px) rotate(-.6deg); }
+}
+
+/* 8 error shake */
+.fxshake { animation: fxShake .5s var(--fx-ease) !important; }
+.toast.fxshake { animation-name: fxShakeT !important; }
+@keyframes fxShake { 15%, 55% { translate: -7px 0; } 35%, 75% { translate: 6px 0; } 90% { translate: -2px 0; } }
+@keyframes fxShakeT { 15%, 55% { margin-left: -7px; } 35%, 75% { margin-left: 6px; } 90% { margin-left: -2px; } }
+html .toast.tbad { background: #c2413a !important; color: #fff !important; }
+
+/* 9 toast open and close */
+.toast:not([hidden]) { animation: fxToastIn var(--fx-dur) var(--fx-spring) both; }
+.toast.out { animation: fxToastOut .2s var(--fx-ease) forwards; }
+@keyframes fxToastIn { from { opacity: 0; transform: translate(-50%, 24px) scale(.9); filter: blur(4px); } }
+@keyframes fxToastOut { to { opacity: 0; transform: translate(-50%, 12px) scale(.94); filter: blur(3px); } }
+html[data-ui="ios"] .toast { border-radius: 999px; }
+html[data-ui="ios"] .toast:not([hidden]) { animation-name: fxToastIsland; }
+@keyframes fxToastIsland { from { opacity: 0; transform: translate(-50%, 16px) scaleX(.4) scaleY(.7); filter: blur(6px); } }
+
+/* 10 checkbox check */
+.chk.fxchk { animation: fxChkPop var(--fx-dur) var(--fx-spring); }
+.chk.fxchk path { stroke-dasharray: 22; stroke-dashoffset: 22; animation: fxDraw .28s var(--fx-ease) .06s forwards; }
+@keyframes fxChkPop { 0% { transform: scale(.7); } 60% { transform: scale(1.12); } }
+
+/* 12 input clear with dissolve */
+.fxdis { position: fixed; z-index: 200; display: flex; align-items: center; pointer-events: none; white-space: pre; }
+.fxdis span { display: inline-block; animation: fxDis .55s var(--fx-ease) forwards; animation-delay: calc(var(--i) * 22ms); }
+@keyframes fxDis { to { opacity: 0; transform: translate(var(--r), -10px) scale(.8); filter: blur(4px); } }
+
+/* 13 skeleton loader and reveal */
+#fxskel { padding: 4px 0 20px; transition: opacity .3s; }
+#fxskel.done { opacity: 0; }
+#fxskel .g { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 22px; }
+#fxskel .c { display: block; height: 138px; border-radius: 22px; }
+#fxskel .r { display: flex; align-items: center; gap: 14px; padding: 12px 4px; }
+#fxskel .a { display: block; width: 44px; height: 44px; border-radius: 50%; flex: none; }
+#fxskel .r span { flex: 1; display: grid; gap: 8px; }
+#fxskel .l { display: block; height: 12px; border-radius: 6px; width: 60%; }
+#fxskel .l.s { width: 38%; height: 10px; }
+#fxskel i { background: linear-gradient(100deg, var(--raise) 30%, color-mix(in srgb, var(--raise) 55%, var(--surface)) 50%, var(--raise) 70%) 0 0 / 300% 100%; animation: fxSkel 1.4s linear infinite; }
+@keyframes fxSkel { from { background-position: 100% 0; } to { background-position: 0 0; } }
+html.fxreveal .fcard, html.fxreveal .list > .row { animation: fxRise .5s var(--fx-spring) both; }
+html.fxreveal .fcard:nth-child(2), html.fxreveal .list > .row:nth-child(2) { animation-delay: .05s; }
+html.fxreveal .fcard:nth-child(3), html.fxreveal .list > .row:nth-child(3) { animation-delay: .1s; }
+html.fxreveal .fcard:nth-child(n+4), html.fxreveal .list > .row:nth-child(n+4) { animation-delay: .15s; }
+@keyframes fxRise { from { opacity: 0; transform: translateY(12px); } }
+
+/* 14 dropdown menu morph */
+.sortpop { transform-origin: top right; animation: fxMorph var(--fx-dur) var(--fx-spring) both; }
+.sortpop > * { animation: fxGooItem .3s var(--fx-ease) both; animation-delay: .08s; }
+@keyframes fxMorph { from { opacity: 0; clip-path: inset(0 0 calc(100% - 40px) calc(100% - 44px) round 14px); transform: scale(.96); } to { clip-path: inset(0 0 0 0 round 16px); } }
+
+/* Glassy only: shimmer text and organic shimmer */
+html[data-ui="ios"] .savest .ing, html[data-ui="ios"] .labcard .nm {
+  background: linear-gradient(90deg, var(--ink3) 0%, var(--ink3) 35%, var(--ink) 50%, var(--ink3) 65%, var(--ink3) 100%) 0 0 / 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: fxShimText 1.8s linear infinite;
+}
+@keyframes fxShimText { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+html[data-ui="ios"] #fxskel i {
+  background:
+    radial-gradient(40% 120% at var(--x1, 20%) 50%, rgba(255, 255, 255, .55), transparent 70%),
+    radial-gradient(30% 140% at var(--x2, 75%) 40%, rgba(160, 190, 255, .35), transparent 70%),
+    color-mix(in srgb, var(--raise) 85%, transparent);
+  animation: fxOrganic 3.2s ease-in-out infinite alternate;
+}
+@property --x1 { syntax: '<percentage>'; inherits: false; initial-value: 20%; }
+@property --x2 { syntax: '<percentage>'; inherits: false; initial-value: 75%; }
+@keyframes fxOrganic { 0% { --x1: -10%; --x2: 110%; } 50% { --x1: 60%; --x2: 30%; } 100% { --x1: 110%; --x2: -10%; } }
+html[data-ui="ios"] .fxgoo i { background: color-mix(in srgb, var(--accent) 80%, #fff); }
+
+html.nomotion :is(.num .dg, .fxswap svg, .fxlike svg, .fxburst, .tchk *, .chk.fxchk, .chk.fxchk path, .fxdis, #fxskel i, .sortpop, .sortpop > *, .toast, #menu.fxgooin, #menu.fxgooin > *, .savest *) { animation: none !important; }
+html.nomotion .fxgoo, html.nomotion .fxdis { display: none; }
+html.nomotion .tchk * { stroke-dashoffset: 0; }
+@media (hover: hover) {
+  [data-act="landing"] svg, [data-act="tourstart"] svg { transition: transform var(--fx-dur) var(--fx-spring); }
+  [data-act="landing"]:hover svg { transform: rotate(-12deg) scale(1.15); }
+  [data-act="tourstart"]:hover svg { transform: translateX(3px); }
+}
 /* Landing page */
 html.lpg-on, html.lpg-on body { overflow: hidden; }
 #lpg { position: fixed; inset: 0; z-index: 2147483000; background: #0A0F26; color: #fff; font-family: Inter, system-ui, -apple-system, sans-serif; opacity: 0; transition: opacity .35s ease; }
@@ -7518,6 +7660,15 @@ html.lpg-on, html.lpg-on body { overflow: hidden; }
   .lpg-dp, .lpg-dset.n3 .lpg-dp { width: calc(50% - 10px); max-width: 220px; }
   .lpg-dp:nth-child(2), .lpg-dp:nth-child(3) { margin-top: 0; }
 }
+/* learn more hover */
+.lpg-link { position: relative; }
+.lpg-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: -4px; height: 1.5px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .45s cubic-bezier(.2, 0, 0, 1); }
+.lpg-link:hover::after { transform: scaleX(1); transform-origin: left; }
+.lpg-link svg { transition: transform .45s cubic-bezier(.34, 1.56, .64, 1); }
+.lpg-link:hover svg { transform: translateY(3px); }
+.lpg-btn svg { transition: transform .4s cubic-bezier(.34, 1.56, .64, 1); }
+.lpg-btn:hover svg { transform: translateX(4px); }
+.lpg-link:hover { text-decoration: none; }
 </style>
 
 <div class="shell">
@@ -11625,7 +11776,10 @@ function liKey(t) {
         (K.t = setTimeout(() => n.classList.remove('on'), 1600));
     }
     function V(e) {
+      const pm = m;
       m = e;
+      const sv = t('.savecard .savest');
+      sv && pm !== e && ('saving' === e || 'cloud' === e) && fxSwap(sv, 'saving' === e ? '<span class="ing">Saving</span>' : '<span class="ok">Saved to your account</span>');
       const a = t('#sync');
       if (!a) return;
       const n =
@@ -12732,7 +12886,7 @@ function liKey(t) {
         '<b>' +
         e(t.name) +
         '</b><span class="meta">' +
-        e(o) +
+        e(o).replace(/^(\d[\d,]*)/, '<span class="num" data-k="' + t.id + '">$1</span>') +
         '</span>' +
         (s.length ? '<span class="subs">' + e(s.map((t) => t.name).join(', ')) + '</span>' : '') +
         '</span></button>'
@@ -15652,7 +15806,7 @@ function liKey(t) {
                                           '<div class="who"><b>' +
                                           e(fo.email || 'Google account') +
                                           '</b>' +
-                                          (bo || 'saving' === m ? '' : '<span class="ok">Saved to your account</span>') +
+                                          (bo ? '' : '<span class="savest">' + ('saving' === m ? '<span class="ing">Saving</span>' : '<span class="ok">Saved to your account</span>') + '</span>') +
                                           '<span' +
                                           (bo ? ' class="err"' : '') +
                                           '>' +
@@ -17776,9 +17930,15 @@ function liKey(t) {
     function sn(a, n) {
       const s = t('#toast');
       (s.hidden = !1),
-        (s.innerHTML = '<span>' + e(a) + '</span>' + (n ? '<button data-act="undo">Undo</button>' : '')),
+        (s.innerHTML =
+          (fxOk.test(a) ? '<i class="tchk"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.5 3.5 6.5-7"/></svg></i>' : '') +
+          '<span>' + e(a) + '</span>' + (n ? '<button data-act="undo">Undo</button>' : '')),
         (sn.undo = n),
-        s.classList.remove('out'),
+        s.classList.remove('out', 'tbad'),
+        (s.style.animation = 'none'),
+        s.offsetWidth,
+        (s.style.animation = ''),
+        fxBad.test(a) && (s.classList.add('tbad'), fxShake(s), /name/i.test(a) && fxShake(t('#fd-name'))),
         clearTimeout(nn),
         (nn = setTimeout(
           () => {
@@ -18091,6 +18251,124 @@ function liKey(t) {
       (u.fd = { id: null, name: '', kind: t && it(t) ? it(t).kind : 'town', y0: '', y1: '', ps: t && it(t) ? [t] : [] }),
         va({ type: 'folder' });
     }
+    const fxOk = /^(saved|created|moved|added|loaded|merged|imported|restored|linked|backed up|copied|exported)\b/i,
+      fxBad = /^(can't|cannot|couldn't|could not|give |enter |please |pick |choose |that )|could not|not valid|try again/i,
+      fxNums = new Map();
+    function fxAfter(t, e) {
+      q() &&
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() =>
+            document.querySelectorAll(t).forEach((t) => {
+              t.classList.remove(e), t.offsetWidth, t.classList.add(e), setTimeout(() => t.classList.remove(e), 900);
+              if ('fxlike' === e && t.offsetParent) {
+                const e = document.createElement('i');
+                e.className = 'fxburst';
+                for (let t = 0; t < 8; t++) {
+                  const a = document.createElement('b');
+                  a.style.setProperty('--a', 45 * t + 'deg'), e.appendChild(a);
+                }
+                t.appendChild(e), setTimeout(() => e.remove(), 700);
+              }
+            }),
+          ),
+        );
+    }
+    function fxShake(t) {
+      t && q() && (t.classList.remove('fxshake'), t.offsetWidth, t.classList.add('fxshake'), setTimeout(() => t.classList.remove('fxshake'), 600));
+    }
+    function fxSwap(t, e) {
+      if (!q()) return void (t.innerHTML = e);
+      const a = t.firstElementChild;
+      a && (a.classList.add('fxout'), (a.style.position = 'absolute'));
+      const n = document.createElement('span');
+      (n.className = 'fxin'), (n.innerHTML = e), t.appendChild(n), setTimeout(() => {
+        t.isConnected && ((t.innerHTML = e));
+      }, 420);
+    }
+    function fxDissolve(t) {
+      if (!q() || !t.value) return;
+      const e = t.getBoundingClientRect(),
+        a = getComputedStyle(t),
+        n = document.createElement('div');
+      (n.className = 'fxdis'),
+        Object.assign(n.style, {
+          left: e.left + parseFloat(a.paddingLeft) + 'px',
+          top: e.top + 'px',
+          height: e.height + 'px',
+          font: a.font,
+          color: a.color,
+          letterSpacing: a.letterSpacing,
+        }),
+        Array.from(t.value).forEach((t, e) => {
+          const a = document.createElement('span');
+          (a.textContent = ' ' === t ? ' ' : t), a.style.setProperty('--i', e), a.style.setProperty('--r', (((e * 37) % 11) - 5) * 1.6 + 'px'), n.appendChild(a);
+        }),
+        document.body.appendChild(n),
+        setTimeout(() => n.remove(), 900);
+    }
+    function fxGoo() {
+      if (!q()) return;
+      const t = document.getElementById('fab'),
+        e = document.getElementById('menu');
+      if (!t || !e || e.hidden) return;
+      const a = t.getBoundingClientRect(),
+        n = e.getBoundingClientRect();
+      let s = document.getElementById('fxgoosvg');
+      s ||
+        ((s = document.createElementNS('http://www.w3.org/2000/svg', 'svg')),
+        (s.id = 'fxgoosvg'),
+        s.setAttribute('aria-hidden', 'true'),
+        (s.innerHTML =
+          '<defs><filter id="fxgoo"><feGaussianBlur in="SourceGraphic" stdDeviation="9"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/></filter></defs>'),
+        document.body.appendChild(s));
+      const o = document.createElement('div');
+      (o.className = 'fxgoo'),
+        (o.innerHTML =
+          '<i style="left:' + a.left + 'px;top:' + a.top + 'px;width:' + a.width + 'px;height:' + a.height + 'px"></i>' +
+          '<i class="m" style="left:' + n.left + 'px;top:' + n.top + 'px;width:' + n.width + 'px;height:' + n.height + 'px;--ox:' + (a.left + a.width / 2 - n.left) + 'px;--oy:' + (a.top + a.height / 2 - n.top) + 'px"></i>'),
+        document.body.appendChild(o),
+        e.classList.add('fxgooin'),
+        setTimeout(() => {
+          o.remove(), e.classList.remove('fxgooin');
+        }, 700);
+    }
+    function fxSkel(t) {
+      const e = document.getElementById('fxskel');
+      if (!t) return e && (e.classList.add('done'), setTimeout(() => e.remove(), 350), document.documentElement.classList.add('fxreveal'), setTimeout(() => document.documentElement.classList.remove('fxreveal'), 1200)), void 0;
+      if (e) return;
+      const a = document.querySelector('main') || document.body,
+        n = document.createElement('div');
+      (n.id = 'fxskel'),
+        n.setAttribute('aria-label', 'Loading your contacts'),
+        (n.innerHTML =
+          '<div class="g"><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i></div>' +
+          Array.from({ length: 6 }, () => '<div class="r"><i class="a"></i><span><i class="l"></i><i class="l s"></i></span></div>').join('')),
+        a.prepend(n);
+    }
+    function fxScan() {
+      q() &&
+        document.querySelectorAll('.num[data-k]:not([data-fx])').forEach((t) => {
+          t.dataset.fx = '1';
+          const e = t.dataset.k,
+            a = t.textContent,
+            n = fxNums.get(e);
+          if ((fxNums.set(e, a), n === a)) return;
+          (t.innerHTML = Array.from(a)
+            .map((t, e) => '<span class="dg" style="--i:' + e + '">' + t + '</span>')
+            .join('')),
+            t.classList.add('fxpop');
+        });
+    }
+    new MutationObserver(() => requestAnimationFrame(fxScan)).observe(document.body, { childList: !0, subtree: !0 });
+    document.addEventListener(
+      'click',
+      (t) => {
+        if (!u.selecting) return;
+        const e = t.target.closest('[data-id]');
+        e && fxAfter('[data-id="' + e.dataset.id + '"] .chk.on', 'fxchk');
+      },
+      !0,
+    );
     const Fm = { t: 0, card: null, id: null, x: 0, y: 0, on: !1, drag: !1, over: null, eat: !1 };
     function fmAnc(t, e) {
       const a = [t], n = new Set();
@@ -18374,7 +18652,7 @@ function liKey(t) {
           (u.selecting = !0), Ce().list.forEach((t) => u.sel.add(t.id)), Ga();
           break;
         case 'fabtoggle':
-          (u.menu = !u.menu), Sa();
+          (u.menu = !u.menu), Sa(), u.menu && fxGoo();
           break;
         case 'newcontact':
           (u.menu = !1), kn();
@@ -18383,7 +18661,7 @@ function liKey(t) {
           {
             const t = r.closest('.searchbox'),
               e = t && t.querySelector('input');
-            e && ((e.value = ''), e.dispatchEvent(new Event('input', { bubbles: !0 })), e.focus());
+            e && (fxDissolve(e), (e.value = ''), e.dispatchEvent(new Event('input', { bubbles: !0 })), e.focus());
           }
           break;
         case 'catf':
@@ -18396,6 +18674,7 @@ function liKey(t) {
             ga(),
             Ga(),
             L.fav && (P(), G('.favbtn[aria-pressed="true"]')),
+            fxAfter('[data-act="fav"]', L.fav ? 'fxlike' : 'fxswap'),
             sn(L.fav ? 'Added to favorites' : 'Removed from favorites'));
           break;
         case 'openlab':
@@ -18577,6 +18856,7 @@ function liKey(t) {
             Y(),
             Ga(),
             t.pin && (P(), G('.pinbtn[aria-pressed="true"]')),
+            fxAfter('[data-act="pinfolder"]', 'fxswap'),
             sn(t.pin ? t.name + ' pinned' : t.name + ' unpinned'));
           break;
         }
@@ -23568,6 +23848,7 @@ function liKey(t) {
       if (!t || !t.user) return;
       (fo = t.user), E('cbs-auth', '1'), Wo();
       const e = t.provider_token ? t : null;
+      (!p || p.examples || !p.contacts.length) && fxSkel(!0);
       try {
         const { data: t, error: e } = await ho.storage.from('backups').download(yo()),
           a =
@@ -23607,6 +23888,7 @@ function liKey(t) {
       } catch (t) {
         V('error'), sn('Signed in, but the backup could not load. It will retry.');
       }
+      fxSkel(!1),
       Ma(),
         u.sheet && 'account' === u.sheet.type && ga(),
         (function (t) {
