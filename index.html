@@ -16361,7 +16361,12 @@ function liKey(t) {
         a = t('#menu');
       e &&
         ((e.style.display = u.selecting || u.sheet || ('lab' === u.view && !1 === u.labList) || 'orbit' === u.view ? 'none' : ''),
-        e.setAttribute('aria-expanded', String(u.menu))),
+        e.setAttribute('aria-expanded', String(u.menu)),
+        e.setAttribute('aria-label', u.menu ? 'Close menu' : 'Add'),
+        e.dataset.st !== String(!!u.menu) &&
+          ((e.innerHTML = u.menu ? l('x', 26) : l('plus', 26)),
+          void 0 !== e.dataset.st && (e.classList.remove('fxswap'), e.offsetWidth, q() && e.classList.add('fxswap')),
+          (e.dataset.st = String(!!u.menu)))),
         a &&
           ((a.hidden = !u.menu || u.selecting || !!u.sheet),
           a.hidden ||
