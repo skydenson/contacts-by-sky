@@ -19667,8 +19667,9 @@ function liKey(t) {
           (u.sheet = { type: 'keys' }), ga();
           break;
         case 'gsyncnow':
-          Eo().then(() => {
-            sn('cloud' === m ? 'Backed up' : bo || 'Backup failed'), ga();
+          (gLoud = !0),
+            Eo().then(() => {
+            (gLoud = !1), sn('cloud' === m ? 'Backed up' : bo || 'Backup failed'), ga();
           });
           break;
         case 'uiset':
@@ -23961,7 +23962,8 @@ function liKey(t) {
     let gTok = null,
       gExp = 0,
       gFile = null,
-      gRetry = !1;
+      gRetry = !1,
+      gLoud = !1;
     try {
       const t = JSON.parse(localStorage.getItem('cbs-gtok') || 'null');
       t && t.exp > Date.now() + 6e4 && ((gTok = t.t), (gExp = t.exp));
@@ -23998,6 +24000,13 @@ function liKey(t) {
       const a = [gDrive].concat(e || []);
       if (gNative()) {
         const n = window.Capacitor.Plugins.SocialLogin;
+        if (!t && window.Capacitor.Plugins.GAuth) {
+          /* quiet refresh: renews access for scopes already granted, shows nothing */
+          const q = gUserGet(),
+            r = await window.Capacitor.Plugins.GAuth.token({ scopes: a, email: (q && q.email) || '' });
+          if (!r || !r.token) throw new Error('quiet');
+          return gSave(r.token, 3600), gTok;
+        }
         gAuth.init || (await n.initialize({ google: { webClientId: GC.id, mode: 'online' } }), (gAuth.init = !0));
         const s = await n.login({ provider: 'google', options: { scopes: a } }),
           o = (s && s.result) || {};
@@ -24029,6 +24038,10 @@ function liKey(t) {
       try {
         return await gAuth(!1);
       } catch (t) {
+        if (gLoud && gNative())
+          try {
+            return await gAuth(!0);
+          } catch (e) {}
         return gLater(), null;
       }
     }
