@@ -15901,7 +15901,7 @@ function liKey(t) {
                                       l('ig', 22) +
                                       '</span><span><b>Import from Instagram</b><span>Instagram, Accounts Center, Your information and permissions, Download your information, Followers and following, format JSON. Then pick the zip here.</span>' +
                                       (Zs.last.ig ? '<i>' + po(Zs.last.ig) + '</i>' : '') +
-                                      '</span><input type="file" id="igimp" accept=".json,.zip,application/json,application/zip" multiple hidden></label>' +
+                                      '</span><input type="file" id="igimp" accept=".json,.html,.zip,application/json,text/html,application/zip" multiple hidden></label>' +
                                       (Zs.busy ? '<p class="cap" style="margin:6px 0 0">Reading ' + e(Zs.busy) + '</p>' : '') +
                                       '<button class="btn' +
                                       (a || Vs().length ? ' primary' : '') +
@@ -20181,16 +20181,26 @@ function liKey(t) {
                           sn(n(v, 'contact', 'contacts') + ' linked to LinkedIn' + (k.length ? ', ' + k.length + ' to review' : ''));
                       })(e)
                     : await (async function (t) {
-                        const e = (await lo(t)).filter((t) => /\.json$/i.test(t.name) && /follow/i.test(t.name)),
+                        const e = (await lo(t)).filter((t) => /(^|\/)(followers(_\d+)?|following)\.(json|html?)$/i.test(t.name)),
                           a = {};
                         e.forEach((t) => {
+                          const n = /following\.\w+$/i.test(t.name) ? 'fg' : 'fr';
+                          if (/\.html?$/i.test(t.name)) {
+                            /* HTML export: every profile link in the page body is one account */
+                            const h = t.text.slice(Math.max(0, t.text.indexOf('<main')));
+                            for (const m of h.matchAll(/href="https?:\/\/(?:www\.)?instagram\.com\/(?:_u\/)?([A-Za-z0-9._]+)\/?"/gi)) {
+                              const e = m[1].toLowerCase();
+                              (a[e] = a[e] || { u: e })[n] = 1;
+                            }
+                            return;
+                          }
                           let e;
                           try {
                             e = JSON.parse(t.text);
                           } catch (t) {
                             return;
                           }
-                          const n = /following/i.test(t.name) ? 'fg' : 'fr',
+                          const
                             s = (t) => {
                               if (Array.isArray(t)) t.forEach(s);
                               else if (t && 'object' == typeof t)
@@ -23591,7 +23601,7 @@ function liKey(t) {
       const e = await window.JSZip.loadAsync(t),
         a = [];
       for (const t of Object.keys(e.files))
-        !e.files[t].dir && /\.(csv|json)$/i.test(t) && a.push({ name: t, text: await e.files[t].async('string') });
+        !e.files[t].dir && (/\.(csv|json)$/i.test(t) || /(^|\/)(followers(_\d+)?|following)\.html?$/i.test(t)) && a.push({ name: t, text: await e.files[t].async('string') });
       return a;
     }
     async function lo(t) {
