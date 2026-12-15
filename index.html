@@ -11555,7 +11555,7 @@ function liKey(t) {
     } catch (t) {}
     try {
       const t = localStorage.getItem('cbs-sort');
-      u.sort = /^(first|last|za|new|old|labels)$/.test(t || '') ? t : 'first';
+      u.sort = /^(first|last|za|new|old|labels|freq)$/.test(t || '') ? t : 'first';
     } catch (t) {}
     let L = null,
       h = null,
@@ -13058,6 +13058,7 @@ function liKey(t) {
         ['new', 'Newest added'],
         ['old', 'Oldest added'],
         ['labels', 'Most labels'],
+        ['freq', 'Frequently contacted'],
       ];
     function Qt(t) {
       const a = wt(t).map((t) => t.name),
@@ -13484,6 +13485,8 @@ function liKey(t) {
                 ? (t, a) => (t.added || 0) - (a.added || 0) || e.get(t.id) - e.get(a.id)
                 : 'labels' === a
                   ? (t, e) => wt(e).length - wt(t).length || o(t, e)
+                  : 'freq' === a
+                  ? (t, e) => (opensGet()[e.id] || 0) - (opensGet()[t.id] || 0) || o(t, e)
                   : 'last' === a
                     ? (t, e) => $t(t).localeCompare($t(e))
                     : 'za' === a
@@ -13494,6 +13497,7 @@ function liKey(t) {
             .filter(
               (e) =>
                 (!t || xt(e).indexOf(t) >= 0) &&
+                ('freq' !== a || !e.fav) &&
                 (function (t) {
                   return !(u.fany.length && !u.fany.some((e) => ke(t, e))) && u.fl.every((e) => ke(t, e));
                 })(e),
@@ -16269,8 +16273,23 @@ function liKey(t) {
       a.scrollTop = s;
     }
     let ba = null;
+    var opensC = null;
+    /* how many times each contact was opened on this device, for the Frequently contacted sort */
+    function opensGet() {
+      if (!opensC)
+        try {
+          opensC = JSON.parse(S('cbs-opens') || '{}') || {};
+        } catch (t) {
+          opensC = {};
+        }
+      return opensC;
+    }
     function va(e, a) {
       const n = !t('#sheet').hidden;
+      if (e && 'contact' === e.type && e.id && !(u.sheet && 'contact' === u.sheet.type && u.sheet.id === e.id)) {
+        const t = opensGet();
+        (t[e.id] = (t[e.id] || 0) + 1), E('cbs-opens', JSON.stringify(t));
+      }
       n || ((ba = document.activeElement), (J = Ua()), (W = !1)),
         (u.sheet = e),
         (u.confirm = null),
