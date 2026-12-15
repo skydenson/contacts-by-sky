@@ -19502,7 +19502,14 @@ function liKey(t) {
           break;
         case 'gcontacts':
           !(async function () {
-            fo && Mo ? Co(Mo, !1) : (E('cbs-gimp', '1'), zo(!0));
+            if (gUse()) {
+              if (!fo) return void (await gSignIn(!0).then((t) => t && Co(t, !1)));
+              try {
+                Co(await gAuth(!0, [ko]), !1);
+              } catch (t) {
+                sn('Google did not share your contacts. Try again and tick the contacts box.');
+              }
+            } else fo && Mo ? Co(Mo, !1) : (E('cbs-gimp', '1'), zo(!0));
           })();
           break;
         case 'gdelete':
@@ -19510,7 +19517,7 @@ function liKey(t) {
           !(async function () {
             if (
               !fo ||
-              !ho ||
+              (!ho && !gUse()) ||
               !(await wo(
                 'Delete your account?',
                 'This erases the backup saved in your account and removes your sign in. Contacts on this device stay until you clear them yourself.',
@@ -19527,6 +19534,19 @@ function liKey(t) {
             )
               return;
             let full = !0;
+            if (gUse()) {
+              let ok = !0;
+              try {
+                await dDel();
+              } catch (t) {
+                ok = !1;
+              }
+              try {
+                await gLegacy.del();
+              } catch (t) {}
+              await gSignOut(!0), E('cbs-sbat', ''), V('device'), ga();
+              return void sn(ok ? 'Your account and its Google Drive backup are deleted.' : 'You are signed out, but the Google Drive backup could not be deleted. Try again after signing in.');
+            }
             try {
               await ho.storage.from('backups').remove([yo()]);
             } catch (t) {}
@@ -19545,6 +19565,7 @@ function liKey(t) {
           break;
         case 'gsignout':
           !(async function () {
+            if (gUse()) return await gSignOut(!1), V('device'), ga(), void sn('Signed out. Your contacts stay on this device.');
             try {
               ho && (await ho.auth.signOut());
             } catch (t) {}
@@ -23793,7 +23814,9 @@ function liKey(t) {
         return (
           (Mo = null),
           401 === t.status
-            ? (E('cbs-gimp', '1'), void zo(!0))
+            ? gUse()
+              ? void sn('Google needs you to sign in again. Tap Import from Google again.')
+              : (E('cbs-gimp', '1'), void zo(!0))
             : void (403 === t.status && /has not been used|disabled|SERVICE_DISABLED/i.test(t.message)
                 ? sn('Google Contacts is not turned on for this app yet. Turn on the People API in Google Cloud.')
                 : 403 === t.status
@@ -23820,7 +23843,7 @@ function liKey(t) {
           : E('cbs-gimported', 'skip')
         : sn('Your Google account has no contacts to bring in');
     }
-    async function zo(t) {
+    async function zoL(t) {
       if ((Ro && E('cbs-tour', '1'), Lo()))
         try {
           const e = await vo();
@@ -23887,8 +23910,8 @@ function liKey(t) {
               C(),
               Ga(),
               sn('Loaded ' + n(p.contacts.length, 'person', 'people') + ' from ' + (fo.email || 'your account')))
-            : (e.at !== s || a > s) && (await Eo());
-        } else await Eo(), sn('Signed in as ' + (fo.email || 'your Google account') + '. Your contacts back up there now.');
+            : (e.at !== s || a > s) && (await EoL());
+        } else await EoL(), sn('Signed in as ' + (fo.email || 'your Google account') + '. Your contacts back up there now.');
         V('cloud');
       } catch (t) {
         V('error'), sn('Signed in, but the backup could not load. It will retry.');
@@ -23903,7 +23926,7 @@ function liKey(t) {
           E('cbs-gimp', ''), a && ((Mo = e), setTimeout(() => Co(e, !1), 600));
         })(e);
     }
-    async function Eo() {
+    async function EoL() {
       if (!ho || !fo || !p || p.examples || !p.contacts.length || go) return;
       go = !0;
       const t = new Date().toISOString();
@@ -23930,7 +23953,279 @@ function liKey(t) {
         go = !1;
       }
     }
+
+    /* ===== Google sign in and Google Drive backup (replaces Supabase once GC.id is set) ===== */
+    const GC = { id: window.CBS_GOOGLE_ID || '' },
+      gDrive = 'https://www.googleapis.com/auth/drive.appdata',
+      gUse = () => !!GC.id;
+    let gTok = null,
+      gExp = 0,
+      gFile = null,
+      gRetry = !1;
+    try {
+      const t = JSON.parse(localStorage.getItem('cbs-gtok') || 'null');
+      t && t.exp > Date.now() + 6e4 && ((gTok = t.t), (gExp = t.exp));
+    } catch (t) {}
+    const gNative = () => aa() && window.Capacitor.Plugins && window.Capacitor.Plugins.SocialLogin,
+      gUserGet = () => {
+        try {
+          return JSON.parse(S('cbs-guser') || 'null');
+        } catch (t) {
+          return null;
+        }
+      };
+    function gSave(t, e) {
+      (gTok = t), (gExp = Date.now() + 1e3 * Math.max(300, (+e || 3600) - 120));
+      try {
+        localStorage.setItem('cbs-gtok', JSON.stringify({ t: gTok, exp: gExp }));
+      } catch (t) {}
+    }
+    function gClear() {
+      (gTok = null), (gExp = 0), (gFile = null);
+      try {
+        localStorage.removeItem('cbs-gtok');
+      } catch (t) {}
+    }
+    function gLib() {
+      return window.google && google.accounts && google.accounts.oauth2
+        ? Promise.resolve()
+        : new Promise((t, e) => {
+            const a = document.createElement('script');
+            (a.src = 'https://accounts.google.com/gsi/client'), (a.onload = t), (a.onerror = () => e(new Error('net'))), document.head.appendChild(a);
+          });
+    }
+    async function gAuth(t, e) {
+      const a = [gDrive].concat(e || []);
+      if (gNative()) {
+        const n = window.Capacitor.Plugins.SocialLogin;
+        gAuth.init || (await n.initialize({ google: { webClientId: GC.id, mode: 'online' } }), (gAuth.init = !0));
+        const s = await n.login({ provider: 'google', options: { scopes: a } }),
+          o = (s && s.result) || {};
+        if (!o.accessToken || !o.accessToken.token) throw new Error('denied');
+        return (
+          gSave(o.accessToken.token, 3600),
+          o.profile && o.profile.email && (gAuth.prof = { id: o.profile.id || o.profile.email, email: o.profile.email, name: o.profile.name || '' }),
+          gTok
+        );
+      }
+      return (
+        await gLib(),
+        new Promise((n, s) => {
+          const o = gUserGet();
+          google.accounts.oauth2
+            .initTokenClient({
+              client_id: GC.id,
+              scope: ['openid', 'email', 'profile'].concat(a).join(' '),
+              include_granted_scopes: !0,
+              callback: (t) => (t && t.access_token ? (gSave(t.access_token, t.expires_in), n(t.access_token)) : s(new Error((t && t.error) || 'denied'))),
+              error_callback: (t) => s(new Error((t && t.type) || 'popup')),
+            })
+            .requestAccessToken(Object.assign({ prompt: t ? (e && e.length ? 'consent' : 'select_account') : '' }, o && o.email ? { login_hint: o.email } : {}));
+        })
+      );
+    }
+    async function gToken() {
+      if (gTok && gExp > Date.now()) return gTok;
+      try {
+        return await gAuth(!1);
+      } catch (t) {
+        return gLater(), null;
+      }
+    }
+    function gLater() {
+      gRetry ||
+        ((gRetry = !0),
+        document.addEventListener(
+          'click',
+          () => {
+            (gRetry = !1), fo && gUse() && gSync(!1);
+          },
+          { once: !0, capture: !0 },
+        ));
+    }
+    async function gFetch(t, e) {
+      let a = await gToken();
+      if (!a) throw Object.assign(new Error('auth'), { status: 401 });
+      const n = () => fetch(t, Object.assign({}, e, { headers: Object.assign({}, (e && e.headers) || {}, { Authorization: 'Bearer ' + a }) }));
+      let s = await n();
+      return 401 === s.status && (gClear(), (a = await gToken()), a && (s = await n())), s;
+    }
+    async function dFind() {
+      if (gFile) return gFile;
+      const t = await gFetch(
+        'https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id,modifiedTime)&q=' + encodeURIComponent("name='contacts.json'"),
+      );
+      if (!t.ok) throw Object.assign(new Error('find'), { status: t.status });
+      const e = ((await t.json()).files || [])[0];
+      return (gFile = e ? e.id : null);
+    }
+    async function dRead() {
+      const t = await dFind();
+      if (!t) return null;
+      const e = await gFetch('https://www.googleapis.com/drive/v3/files/' + t + '?alt=media');
+      if (404 === e.status) return (gFile = null), null;
+      if (!e.ok) throw Object.assign(new Error('read'), { status: e.status });
+      return JSON.parse(await e.text());
+    }
+    async function dWrite(t) {
+      const e = await dFind();
+      let a;
+      if (e)
+        a = await gFetch('https://www.googleapis.com/upload/drive/v3/files/' + e + '?uploadType=media', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: t,
+        });
+      else {
+        const e = 'cbs' + Date.now();
+        (a = await gFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {
+          method: 'POST',
+          headers: { 'Content-Type': 'multipart/related; boundary=' + e },
+          body:
+            '--' + e + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' +
+            JSON.stringify({ name: 'contacts.json', parents: ['appDataFolder'], mimeType: 'application/json' }) +
+            '\r\n--' + e + '\r\nContent-Type: application/json\r\n\r\n' + t + '\r\n--' + e + '--',
+        })),
+          a.ok && (gFile = (await a.clone().json()).id);
+      }
+      if (!a.ok) throw Object.assign(new Error('write'), { status: a.status });
+    }
+    async function dDel() {
+      const t = await dFind();
+      t && (await gFetch('https://www.googleapis.com/drive/v3/files/' + t, { method: 'DELETE' })), (gFile = null);
+    }
+    async function gProfile() {
+      if (gAuth.prof) return gAuth.prof;
+      const t = await gFetch('https://www.googleapis.com/oauth2/v3/userinfo');
+      if (!t.ok) throw new Error('profile');
+      const e = await t.json();
+      return { id: e.sub, email: e.email || '', name: e.name || '' };
+    }
+    async function gLegacy() {
+      /* one time: bring an old Supabase backup across */
+      try {
+        if (!Object.keys(localStorage).some((t) => /^sb-.*-auth-token$/.test(t))) return null;
+        const t = await vo(),
+          { data: e } = await t.auth.getSession();
+        if (!e || !e.session) return null;
+        const { data: a } = await t.storage.from('backups').download(e.session.user.id + '/contacts.json');
+        return a ? JSON.parse(await a.text()) : null;
+      } catch (t) {
+        return null;
+      }
+    }
+    gLegacy.del = async function () {
+      if (!Object.keys(localStorage).some((t) => /^sb-.*-auth-token$/.test(t))) return;
+      const t = await vo(),
+        { data: e } = await t.auth.getSession();
+      if (!e || !e.session) return;
+      try {
+        await t.storage.from('backups').remove([e.session.user.id + '/contacts.json']);
+      } catch (t) {}
+      try {
+        await t.rpc('delete_user');
+      } catch (t) {}
+      await t.auth.signOut();
+    };
+    async function gSync(t) {
+      if (!fo) return;
+      (!p || p.examples || !p.contacts.length) && fxSkel(!0);
+      try {
+        let e = await dRead(),
+          a = !1;
+        !e && (e = await gLegacy()) && (a = !0);
+        if (e && e.state) {
+          const gm = S('cbs-mod') || '',
+            gs = S('cbs-sbat') || '',
+            ge = !p || p.examples || !p.contacts.length;
+          ge ||
+          (e.at > gs && !(gm > gs)) ||
+          (e.at > gm &&
+            gm > gs &&
+            (await wo('Your Google Drive has a newer copy', 'Use the copy saved in your Google Drive, or keep the contacts on this device?', 'Use Drive copy', 'Keep this device')))
+            ? ((p = k(e.state)),
+              (p.examples = !1),
+              e.ui && N(e.ui, !0),
+              E('cbs-sbat', a ? '' : e.at),
+              E('cbs-mod', e.at),
+              C(),
+              Ga(),
+              sn('Loaded ' + n(p.contacts.length, 'person', 'people') + ' from ' + (fo.email || 'your Google Drive')),
+              a && (await gPush()))
+            : (e.at !== gs || gm > gs) && (await gPush());
+        } else await gPush(), t && sn('Signed in as ' + (fo.email || 'your Google account') + '. Your contacts back up to Google Drive now.');
+        'error' !== m && V('cloud');
+      } catch (t) {
+        401 === t.status ? ((bo = 'Tap Back up to reconnect Google Drive.'), V('error')) : (V('error'), sn('Signed in, but the Google Drive backup could not load. It will retry.'));
+      }
+      fxSkel(!1), Ma(), u.sheet && 'account' === u.sheet.type && ga();
+    }
+    async function gPush() {
+      if (!fo || !p || p.examples || !p.contacts.length || go) return;
+      go = !0;
+      const t = new Date().toISOString();
+      try {
+        await dWrite(JSON.stringify({ app: 'langit-orbit', v: 2, at: t, ui: O, state: p })),
+          (bo = ''),
+          E('cbs-sbat', t),
+          S('cbs-mod') > t || E('cbs-mod', t),
+          V('cloud');
+      } catch (t) {
+        (bo =
+          401 === t.status
+            ? 'Tap Back up to reconnect Google Drive.'
+            : 403 === t.status
+              ? 'Google Drive said no. Sign out and sign in again, and allow Contacts by Sky to save to Drive.'
+              : /fetch|network|Failed/i.test(String(t && t.message))
+                ? 'No connection to Google right now.'
+                : 'Backup failed. It will try again.'),
+          V('error');
+      } finally {
+        go = !1;
+      }
+    }
+    async function gSignIn(t) {
+      Ro && E('cbs-tour', '1');
+      try {
+        const e = await gAuth(!0, t ? [ko] : []),
+          a = await gProfile();
+        return (
+          (fo = { id: a.id, email: a.email, name: a.name }),
+          E('cbs-guser', JSON.stringify(fo)),
+          E('cbs-auth', '1'),
+          Wo(),
+          Ma(),
+          await gSync(!0),
+          e
+        );
+      } catch (t) {
+        return sn(/popup/i.test(String(t && t.message)) ? 'Allow pop ups for this site to sign in with Google' : 'Google sign in did not finish. Try again.'), null;
+      }
+    }
+    async function gSignOut(t) {
+      try {
+        gNative() && (await window.Capacitor.Plugins.SocialLogin.logout({ provider: 'google' }));
+      } catch (t) {}
+      if (t && gTok)
+        try {
+          await fetch('https://oauth2.googleapis.com/revoke?token=' + encodeURIComponent(gTok), { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+        } catch (t) {}
+      gClear(), E('cbs-guser', ''), (fo = null);
+    }
+    function zo(t) {
+      return gUse() ? gSignIn(t) : zoL(t);
+    }
+    function Eo() {
+      return gUse() ? gPush() : EoL();
+    }
     async function Ao() {
+      if (!gUse()) return AoL();
+      if (!Lo()) return;
+      aa() || gLib().catch(() => {});
+      const t = gUserGet();
+      t && t.email && ((fo = t), Ma(), gTok && gExp > Date.now() ? await gSync(!1) : gNative() ? await gSync(!1) : (V('cloud'), gLater()));
+    }
+    async function AoL() {
       if (!Lo()) return;
       const t = /[?&]code=/.test(location.search),
         e = (() => {
@@ -24946,7 +25241,7 @@ function liKey(t) {
   var img = function (n) { return base + n; };
 
   function signedIn() {
-    try { return Object.keys(localStorage).some(function (k) { return /^sb-.*-auth-token$/.test(k); }); } catch (e) { return false; }
+    try { return !!localStorage.getItem('cbs-guser') || Object.keys(localStorage).some(function (k) { return /^sb-.*-auth-token$/.test(k); }); } catch (e) { return false; }
   }
   function native() { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); }
   function inClaude() { return !!(window.claude && window.claude.use); }
