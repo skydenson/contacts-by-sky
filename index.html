@@ -5535,23 +5535,27 @@ html.nomotion :active {
   flex: none;
 }
 .uigrid.big {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
 }
 .uigrid.big .uiopt {
-  padding: 10px;
-  gap: 10px;
+  padding: 7px;
+  gap: 6px;
 }
 .uigrid.big .uiopt b {
-  font-size: 15px;
+  font-size: 13px;
   text-align: center;
+  padding-left: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .mock {
   display: grid;
-  grid-template-rows: 16px 34px 1fr 20px;
-  gap: 7px;
-  padding: 10px 9px 8px;
-  height: 190px;
+  grid-template-rows: 10px 22px 1fr 10px;
+  gap: 5px;
+  padding: 7px 6px 6px;
+  height: 128px;
   border-radius: 14px;
   background: var(--mbg);
   overflow: hidden;
@@ -7426,8 +7430,78 @@ html.nomotion .tchk * { stroke-dashoffset: 0; }
   [data-act="landing"]:hover svg { transform: rotate(-12deg) scale(1.15); }
   [data-act="tourstart"]:hover svg { transform: translateX(3px); }
 }
-/* Starship: a dark only console theme. Cyan lines on near black, amber for the add button, mono labels with a // prefix */
+/* Starship: a console theme. Light is pale steel with deep cyan; dark is cyan lines on near black. Amber add button, mono labels with a // prefix */
 html[data-ui='ship']:not(#_) {
+  --bg: #e7eff3;
+  --surface: #f4f8fa;
+  --raise: #ffffff;
+  --ink: #0b1b26;
+  --ink2: #2f4b5c;
+  --ink3: #4b6677;
+  --line: rgba(0, 110, 140, 0.32);
+  --line2: rgba(0, 110, 140, 0.14);
+  --accent: #007a96;
+  --on-accent: #ffffff;
+  --warn: #c4302b;
+  --good: #11804f;
+  --scrim: rgba(8, 24, 34, 0.4);
+  --l0: #d23f4f;
+  --l1: #c97a00;
+  --l2: #a88f00;
+  --l3: #138a55;
+  --l4: #007a96;
+  --l5: #5361d6;
+  --l6: #b8329a;
+  --ship-amber: #ffb020;
+  --ship-glow: rgba(0, 122, 150, 0.28);
+  --ship-tint: rgba(0, 122, 150, 0.07);
+  --ship-grid: rgba(0, 110, 140, 0.07);
+  --ship-scan: rgba(0, 40, 60, 0.025);
+  --ship-halo: rgba(0, 160, 200, 0.12);
+  --ship-panel: rgba(255, 255, 255, 0.88);
+  --ship-deep: #f4f8fa;
+  --ship-tick: rgba(0, 110, 140, 0.45);
+  --ship-hex: polygon(25% 6.7%, 75% 6.7%, 100% 50%, 75% 93.3%, 25% 93.3%, 0 50%);
+  --font-display: 'Chakra Petch', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --r: 2px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-ui='ship']:not([data-theme='light']):not(#_) {
+    --bg: #05080f;
+    --surface: #0a121d;
+    --raise: #0f1b2a;
+    --ink: #e6f7ff;
+    --ink2: #a9cfe0;
+    --ink3: #7fb4c8;
+    --line: rgba(62, 230, 255, 0.34);
+    --line2: rgba(62, 230, 255, 0.15);
+    --accent: #3ee6ff;
+    --on-accent: #05080f;
+    --warn: #ff7b7b;
+    --good: #4dffa6;
+    --scrim: rgba(2, 4, 9, 0.74);
+    --l0: #ff6b78;
+    --l1: #ffb020;
+    --l2: #f2e24b;
+    --l3: #4dffa6;
+    --l4: #3ee6ff;
+    --l5: #98a4ff;
+    --l6: #ff5fd2;
+    --ship-glow: rgba(62, 230, 255, 0.5);
+    --ship-tint: rgba(62, 230, 255, 0.07);
+    --ship-grid: rgba(62, 230, 255, 0.05);
+    --ship-scan: rgba(0, 0, 0, 0.2);
+    --ship-halo: rgba(62, 230, 255, 0.13);
+    --ship-panel: rgba(10, 18, 29, 0.86);
+    --ship-deep: #070c15;
+    --ship-tick: rgba(62, 230, 255, 0.55);
+    color-scheme: dark;
+  }
+}
+html[data-ui='ship'][data-theme='dark']:not(#_) {
   --bg: #05080f;
   --surface: #0a121d;
   --raise: #0f1b2a;
@@ -7448,21 +7522,21 @@ html[data-ui='ship']:not(#_) {
   --l4: #3ee6ff;
   --l5: #98a4ff;
   --l6: #ff5fd2;
-  --ship-amber: #ffb020;
   --ship-glow: rgba(62, 230, 255, 0.5);
   --ship-tint: rgba(62, 230, 255, 0.07);
-  --ship-hex: polygon(25% 6.7%, 75% 6.7%, 100% 50%, 75% 93.3%, 25% 93.3%, 0 50%);
-  --font-display: 'Chakra Petch', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
-  --font-body: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-  --r: 2px;
+  --ship-grid: rgba(62, 230, 255, 0.05);
+  --ship-scan: rgba(0, 0, 0, 0.2);
+  --ship-halo: rgba(62, 230, 255, 0.13);
+  --ship-panel: rgba(10, 18, 29, 0.86);
+  --ship-deep: #070c15;
+  --ship-tick: rgba(62, 230, 255, 0.55);
   color-scheme: dark;
 }
 html[data-ui='ship'] body {
   background-color: var(--bg);
-  background-image: radial-gradient(520px 420px at 0 0, rgba(62, 230, 255, 0.13), transparent 70%),
-    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.2) 0 1px, transparent 1px 3px),
-    linear-gradient(rgba(62, 230, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(62, 230, 255, 0.05) 1px, transparent 1px);
+  background-image: radial-gradient(520px 420px at 0 0, var(--ship-halo), transparent 70%),
+    repeating-linear-gradient(0deg, var(--ship-scan) 0 1px, transparent 1px 3px),
+    linear-gradient(var(--ship-grid) 1px, transparent 1px), linear-gradient(90deg, var(--ship-grid) 1px, transparent 1px);
   background-size:
     auto,
     auto,
@@ -7486,10 +7560,9 @@ html[data-ui='ship'] h1 {
   text-shadow: 0 0 12px var(--ship-glow);
 }
 html[data-ui='ship'] .blogo {
-  color: #3ee6ff;
+  color: var(--accent);
   --l4: #ffb020;
   --l6: #ff5fd2;
-  --accent: #3ee6ff;
   filter: drop-shadow(0 0 5px var(--ship-glow));
 }
 html[data-ui='ship'] .cap,
@@ -7531,7 +7604,7 @@ html[data-ui='ship']
   ) {
   border: 1px solid var(--line);
   border-radius: 2px;
-  background-color: rgba(10, 18, 29, 0.86);
+  background-color: var(--ship-panel);
   background-image: linear-gradient(135deg, var(--accent) 0 5px, transparent 5px);
   background-repeat: no-repeat;
   box-shadow: none;
@@ -7547,7 +7620,7 @@ html[data-ui='ship'] .row .who b {
 }
 html[data-ui='ship'] .row .who span {
   font: 400 11px var(--font-mono);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 html[data-ui='ship'] .row[aria-pressed='true'],
@@ -7555,7 +7628,7 @@ html[data-ui='ship'] .row:hover {
   background: var(--ship-tint);
 }
 html[data-ui='ship'] .lhead {
-  background: rgba(62, 230, 255, 0.05);
+  background: var(--ship-tint);
   border-top: 1px solid var(--line2);
 }
 html[data-ui='ship'] :is(.btn, .chip, .pill, .tabs, .seg, .omodes button, .lg, .searchbox, .iconbtn, .geo, .tog, .tog i) {
@@ -7614,7 +7687,7 @@ html[data-ui='ship'] .searchbox input {
 html[data-ui='ship'] .top,
 html[data-ui='ship'].desk .top::before {
   background-color: var(--bg);
-  background-image: repeating-linear-gradient(90deg, rgba(62, 230, 255, 0.55) 0 1px, transparent 1px 8px);
+  background-image: repeating-linear-gradient(90deg, var(--ship-tick) 0 1px, transparent 1px 8px);
   background-size: 100% 6px;
   background-position: 0 100%;
   background-repeat: no-repeat;
@@ -7623,11 +7696,11 @@ html[data-ui='ship'].desk .top::before {
 html[data-ui='ship'] .sheet {
   border-radius: 0;
   border-top: 2px solid var(--accent);
-  background-color: #070c15;
-  box-shadow: 0 -12px 40px rgba(62, 230, 255, 0.12);
+  background-color: var(--ship-deep);
+  box-shadow: 0 -12px 40px var(--ship-tint);
 }
 html[data-ui='ship'] .grab {
-  background: linear-gradient(#070c15 65%, transparent);
+  background: linear-gradient(var(--ship-deep) 65%, transparent);
 }
 html[data-ui='ship'] .fab {
   width: 62px;
@@ -7644,7 +7717,7 @@ html[data-ui='ship']:not(#_) .menu,
 html[data-ui='ship'] .toast {
   border-radius: 2px;
   border: 1px solid var(--accent);
-  background-color: #070c15;
+  background-color: var(--ship-deep);
 }
 html[data-ui='ship'] .toast {
   font-family: var(--font-mono);
@@ -7689,7 +7762,7 @@ html[data-ui='ship']:not(#_) .pcard[aria-pressed='true'],
 html[data-ui='ship']:not(#_) .uiopt[aria-pressed='true'] {
   border-color: var(--accent);
   background-color: var(--ship-tint);
-  box-shadow: 0 0 14px rgba(62, 230, 255, 0.3);
+  box-shadow: 0 0 14px var(--ship-glow);
 }
 html[data-ui='ship'] .tog[aria-pressed],
 html[data-ui='ship'] .tog {
@@ -7757,6 +7830,30 @@ html[data-ui='ship'] .fcats button[aria-selected='true'] {
 html[data-ui='ship'] .fcats button i {
   border-radius: 0;
   transform: rotate(45deg) scale(0.86);
+}
+.uigrid.big .mock .mrow {
+  height: 17px;
+  gap: 4px;
+}
+.uigrid.big .mock .mav {
+  width: 11px;
+  height: 11px;
+}
+.uigrid.big .mock .mrow b {
+  height: 4px;
+}
+.uigrid.big .mock .mrow s {
+  height: 3px;
+}
+.uigrid.big .mock .mtab i {
+  height: 6px;
+  width: 16px;
+}
+.uigrid.big .mock .mlist {
+  padding: 2px 5px;
+}
+.uigrid.big .mock .mtab i.on {
+  width: 22px;
 }
 /* Landing page */
 html.lpg-on, html.lpg-on body { overflow: hidden; }
@@ -12042,7 +12139,7 @@ function liKey(t) {
       }
     }
     function N(t, e) {
-      B(t), F(), E('cbs-ui', O), e || R();
+      B(t), E('cbs-ui', O), e || R();
     }
     B(S('cbs-ui') || 'oneui');
     const I = matchMedia('(prefers-reduced-motion: reduce)'),
@@ -12051,8 +12148,7 @@ function liKey(t) {
     function F() {
       const t = S('cbs-theme'),
         e = document.documentElement;
-      /* Starship is dark only: it forces dark without touching the saved light or dark choice */
-      'ship' === O ? (e.dataset.theme = 'dark') : 'light' === t || 'dark' === t ? (e.dataset.theme = t) : delete e.dataset.theme;
+      'light' === t || 'dark' === t ? (e.dataset.theme = t) : delete e.dataset.theme;
     }
     function D() {
       document.documentElement.classList.toggle('nomotion', !q());
@@ -16494,7 +16590,8 @@ function liKey(t) {
                                             t[1] +
                                             '</b></button>',
                                         ).join('') +
-                                        '</div></div><div class="sec"><span class="ncl">Light or dark</span><div class="seg" role="group" aria-label="Light or dark">' +
+                                        '</div></div><div class="sec"><span class="ncl">Light or dark</span>' +
+                                        ('<div class="seg" role="group" aria-label="Light or dark">' +
                                         [
                                           ['system', 'Automatic', 'phone2'],
                                           ['light', 'Light', 'sun'],
@@ -16512,12 +16609,10 @@ function liKey(t) {
                                               '</button>',
                                           )
                                           .join('') +
-                                        '</div>' +
+                                        '</div>') +
                                         ('atlas' === O
                                           ? '<span style="color:var(--ink3);font-size:13px">Travel Atlas always stays light.</span>'
-                                          : 'ship' === O
-                                            ? '<span style="color:var(--ink3);font-size:13px">Starship always stays dark.</span>'
-                                            : '') +
+                                          : '') +
                                         '</div><div class="sec"><span class="ncl">Motion</span><div class="list"><button class="row swrow" data-act="motiontog" aria-pressed="' +
                                         ('off' !== S('cbs-motion')) +
                                         '"><span class="who"><b>Animations</b><span>' +
