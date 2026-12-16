@@ -19258,7 +19258,9 @@ function liKey(t) {
           break;
         case 'pickfiles': {
           const e = t('#opt-groups');
-          e && (u.imp.groups = e.checked), t('#file').click();
+          e && (u.imp.groups = e.checked);
+          /* Android pickers filter by file type, and many apps label .vcf files as generic, which greys them out. The app checks the format after the pick instead */
+          gNative() && t('#file').removeAttribute('accept'), t('#file').click();
           break;
         }
         case 'addpeople': {
