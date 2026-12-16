@@ -16716,6 +16716,36 @@ function liKey(t) {
                                         })());
       a.scrollTop = s;
     }
+    /* reads picked contact files ({ name, text() } each), from the web picker or the Android one */
+    const impRun = async function (e) {
+                const a = t('#opt-groups');
+                a && (u.imp.groups = a.checked);
+                for (const t of e)
+                  try {
+                    const s = await t.text(),
+                      k = (String(t.name).split('.').pop() || '').toLowerCase(),
+                      h = s.replace(/^\uFEFF/, '').trimStart();
+                    /* the picker shows every file, so skip anything that is not a vCard, CSV or JSON */
+                    if (/\u0000/.test(s.slice(0, 4e3)) || !(/^(vcf|vcard|csv|json|txt)$/.test(k) || /^BEGIN:VCARD/i.test(h) || '{' === h[0] || '[' === h[0])) {
+                      u.results.unshift({ file: t.name, error: 'This is not a contacts file. Pick a .vcf, .csv or .json file.' });
+                      continue;
+                    }
+                    cn(window.__P.detectAndParse(t.name, s), t.name);
+                  } catch (e) {
+                    u.results.unshift({ file: t.name, error: 'Could not read this file.' });
+                  }
+                const n = p.contacts.filter((t) => t.photo && t.photo.length > 16e3);
+                n.forEach((t) =>
+                  $e(t.photo, (e) => {
+                    e ? (t.photo = e) : delete t.photo, n.every((t) => !t.photo || t.photo.length <= 16e3) && (Y(), Ga());
+                  }),
+                ),
+                  Ga(),
+                  ga();
+                const s = u.results[0];
+                s && (s.error ? sn(s.error) : sn(s.added + s.merged + ' people from ' + e.length + (1 === e.length ? ' file' : ' files'))),
+                  s && !s.error && s.added && p.folders.filter((t) => !t.ex).length < 4 && setTimeout(bn, 900);
+              };
     let ba = null;
     var opensC = null;
     /* how many times each contact was opened on this device, for the Frequently contacted sort */
@@ -19259,8 +19289,17 @@ function liKey(t) {
         case 'pickfiles': {
           const e = t('#opt-groups');
           e && (u.imp.groups = e.checked);
-          /* no accept filter on #file: phone pickers filter by file type and grey out .vcf files labeled as generic. The format is read from the contents after the pick */
-          t('#file').click();
+          const n = aa() && window.Capacitor.Plugins.ContactIntent;
+          /* Android: the app's own picker with no type filter, since the WebView chooser greys out .vcf files on some phones. Elsewhere: the page's file input, also unfiltered; the format is read from the contents */
+          n && n.pickFiles
+            ? n
+                .pickFiles()
+                .then((t) => {
+                  const e = ((t && t.files) || []).filter((t) => !t.error).map((t) => ({ name: t.name, text: async () => t.text || '' }));
+                  e.length && impRun(e);
+                })
+                .catch(() => t('#file').click())
+            : t('#file').click();
           break;
         }
         case 'addpeople': {
@@ -20781,35 +20820,7 @@ function liKey(t) {
             (a.value = ''),
             void (
               e.length &&
-              (async function (e) {
-                const a = t('#opt-groups');
-                a && (u.imp.groups = a.checked);
-                for (const t of e)
-                  try {
-                    const s = await t.text(),
-                      k = (String(t.name).split('.').pop() || '').toLowerCase(),
-                      h = s.replace(/^\uFEFF/, '').trimStart();
-                    /* the picker shows every file, so skip anything that is not a vCard, CSV or JSON */
-                    if (/\u0000/.test(s.slice(0, 4e3)) || !(/^(vcf|vcard|csv|json|txt)$/.test(k) || /^BEGIN:VCARD/i.test(h) || '{' === h[0] || '[' === h[0])) {
-                      u.results.unshift({ file: t.name, error: 'This is not a contacts file. Pick a .vcf, .csv or .json file.' });
-                      continue;
-                    }
-                    cn(window.__P.detectAndParse(t.name, s), t.name);
-                  } catch (e) {
-                    u.results.unshift({ file: t.name, error: 'Could not read this file.' });
-                  }
-                const n = p.contacts.filter((t) => t.photo && t.photo.length > 16e3);
-                n.forEach((t) =>
-                  $e(t.photo, (e) => {
-                    e ? (t.photo = e) : delete t.photo, n.every((t) => !t.photo || t.photo.length <= 16e3) && (Y(), Ga());
-                  }),
-                ),
-                  Ga(),
-                  ga();
-                const s = u.results[0];
-                s && (s.error ? sn(s.error) : sn(s.added + s.merged + ' people from ' + e.length + (1 === e.length ? ' file' : ' files'))),
-                  s && !s.error && s.added && p.folders.filter((t) => !t.ex).length < 4 && setTimeout(bn, 900);
-              })(e)
+              impRun(e)
             )
           );
         }
