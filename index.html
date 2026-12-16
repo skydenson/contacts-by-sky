@@ -16266,9 +16266,11 @@ function liKey(t) {
                                       (fo ? '<button class="btn sm" data-act="gsyncnow">' + l('cloud', 15) + 'Back up</button>' : '') +
                                       '<button class="btn sm" data-act="openexport">' +
                                       l('backup', 15) +
-                                      'Export</button><label class="btn sm">' +
-                                      l('import', 15) +
-                                      'Import<input type="file" id="acctfile" accept=".json,application/json" hidden></label></div></div><div class="sec"><span class="ncl">Appearance</span><button class="approw" data-act="appearance">' +
+                                      'Export</button>' +
+                                      (aa() && window.Capacitor.Plugins.ContactIntent
+                                        ? '<button class="btn sm" data-act="acctpick">' + l('import', 15) + 'Import</button>'
+                                        : '<label class="btn sm">' + l('import', 15) + 'Import<input type="file" id="acctfile" multiple hidden></label>') +
+                                      '</div></div><div class="sec"><span class="ncl">Appearance</span><button class="approw" data-act="appearance">' +
                                       (function (t) {
                                         const e = {
                                           oneui: ['#F6F6F6', '#FFFFFF', '#0381FE', '#111111', 22],
@@ -16753,6 +16755,34 @@ function liKey(t) {
                 const s = u.results[0];
                 s && (s.error ? sn(s.error) : sn(s.added + s.merged + ' people from ' + e.length + (1 === e.length ? ' file' : ' files'))),
                   s && !s.error && s.added && p.folders.filter((t) => !t.ex).length < 4 && setTimeout(bn, 900);
+              };
+    /* Your account > Import: an app backup restores, anything else imports as contacts */
+    const acctRun = async function (t) {
+                try {
+                  const s = await t.text();
+                  let e = null;
+                  try {
+                    e = JSON.parse(s);
+                  } catch (t) {}
+                  /* not an app backup: treat it as a contacts file (.vcf, .csv or other .json) */
+                  if (!e || !e.state || !Array.isArray(e.state.contacts)) return void impRun([t]);
+                  const a = p && !p.examples ? p.contacts.length : 0;
+                  if (
+                    a &&
+                    !(await wo(
+                      'Replace your ' + n(a, 'contact', 'contacts') + '?',
+                      'This loads the ' +
+                        n(e.state.contacts.length, 'contact', 'contacts') +
+                        ' in this backup instead. Save a backup file first if you might want them back.',
+                      'Replace',
+                      'Cancel',
+                    ))
+                  )
+                    return;
+                  await Jo(t, e), ya();
+                } catch (t) {
+                  sn('Could not read that backup');
+                }
               };
     let ba = null;
     var opensC = null;
@@ -19294,6 +19324,17 @@ function liKey(t) {
         case 'back':
           u.sheet && 'picker' === u.sheet.type ? wa() : u.sheet && u.sheet.back ? va(u.sheet.back) : ya();
           break;
+        case 'acctpick': {
+          /* Android: the app's own picker, no type filter. One app backup restores; anything else imports as contacts */
+          const e = window.Capacitor.Plugins.ContactIntent;
+          e.pickFiles()
+            .then((t) => {
+              const e = ((t && t.files) || []).filter((t) => !t.error).map((t) => ({ name: t.name, text: async () => t.text || '' }));
+              e.length && (e.length > 1 ? impRun(e) : acctRun(e[0]));
+            })
+            .catch(() => sn('Could not open the file picker'));
+          break;
+        }
         case 'phoneimp': {
           const e = t('#opt-groups'),
             n = aa() && window.Capacitor.Plugins.ContactIntent;
@@ -20581,33 +20622,13 @@ function liKey(t) {
     }),
       document.addEventListener('change', (e) => {
         if ('acctfile' === e.target.id) {
-          const t = e.target.files && e.target.files[0];
+          const s = Array.from(e.target.files || []),
+            t = s[0];
           return (
             (e.target.value = ''),
             void (
               t &&
-              (async function (t) {
-                try {
-                  const e = JSON.parse(await t.text());
-                  if (!e || !e.state || !Array.isArray(e.state.contacts)) return void sn('That file is not a Contacts backup');
-                  const a = p && !p.examples ? p.contacts.length : 0;
-                  if (
-                    a &&
-                    !(await wo(
-                      'Replace your ' + n(a, 'contact', 'contacts') + '?',
-                      'This loads the ' +
-                        n(e.state.contacts.length, 'contact', 'contacts') +
-                        ' in this backup instead. Save a backup file first if you might want them back.',
-                      'Replace',
-                      'Cancel',
-                    ))
-                  )
-                    return;
-                  await Jo(t, e), ya();
-                } catch (t) {
-                  sn('Could not read that backup');
-                }
-              })(t)
+              (s.length > 1 ? impRun(s) : acctRun(t))
             )
           );
         }
