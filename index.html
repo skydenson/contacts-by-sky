@@ -16678,7 +16678,15 @@ function liKey(t) {
                                               : 'With no folder, new people wait in Unsorted so you can file them in bulk.') +
                                             '</span><label class="opt"><input type="checkbox" id="opt-groups"' +
                                             (u.imp.groups ? ' checked' : '') +
-                                            '> Turn groups in the file into folders</label></div><div class="sec"><div class="drop"><b>Choose files</b><span style="color:var(--ink2)">Accepts .vcf, .csv and .json. You can select several at once.</span><button class="btn primary" data-act="pickfiles">' +
+                                            '> Turn groups in the file into folders</label></div>' +
+                                            (aa() && window.Capacitor.Plugins.ContactIntent
+                                              ? '<div class="sec"><div class="drop"><b>From this phone</b><span style="color:var(--ink2)">Brings in everyone saved in your phone\'s Contacts app. No file needed.</span><button class="btn primary" data-act="phoneimp">' +
+                                                l('user', 18) +
+                                                'Import from this phone</button></div></div>'
+                                              : '') +
+                                            '<div class="sec"><div class="drop"><b>Choose files</b><span style="color:var(--ink2)">Accepts .vcf, .csv and .json. You can select several at once.</span><button class="btn' +
+                                            (aa() && window.Capacitor.Plugins.ContactIntent ? '' : ' primary') +
+                                            '" data-act="pickfiles">' +
                                             l('import', 18) +
                                             'Choose files</button></div>' +
                                             s +
@@ -19286,6 +19294,21 @@ function liKey(t) {
         case 'back':
           u.sheet && 'picker' === u.sheet.type ? wa() : u.sheet && u.sheet.back ? va(u.sheet.back) : ya();
           break;
+        case 'phoneimp': {
+          const e = t('#opt-groups'),
+            n = aa() && window.Capacitor.Plugins.ContactIntent;
+          e && (u.imp.groups = e.checked);
+          n &&
+            n
+              .readPhone()
+              .then((t) => {
+                t && t.vcard ? impRun([{ name: 'Phone contacts.vcf', text: async () => t.vcard }]) : sn('No contacts found on this phone');
+              })
+              .catch((t) =>
+                sn(t && /denied/.test(String(t.message || t)) ? 'Allow Contacts access in Settings to import from this phone' : 'Could not read the phone\'s contacts'),
+              );
+          break;
+        }
         case 'pickfiles': {
           const e = t('#opt-groups');
           e && (u.imp.groups = e.checked);
