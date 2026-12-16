@@ -8119,7 +8119,7 @@ html.lpg-on, html.lpg-on body { overflow: hidden; }
 <div class="menu" id="menu" role="menu" hidden></div>
 <div class="bulk" id="bulk" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<input type="file" id="file" hidden multiple accept=".vcf,.csv,.json,text/vcard,text/x-vcard,text/csv,application/json">
+<input type="file" id="file" hidden multiple>
 <script>/* qrcode-generator 1.4.4, Kazuhiko Arase, MIT license */
 var qrcode = (function () {
   var t = function (t, e) {
@@ -19259,8 +19259,8 @@ function liKey(t) {
         case 'pickfiles': {
           const e = t('#opt-groups');
           e && (u.imp.groups = e.checked);
-          /* Android pickers filter by file type, and many apps label .vcf files as generic, which greys them out. The app checks the format after the pick instead */
-          gNative() && t('#file').removeAttribute('accept'), t('#file').click();
+          /* no accept filter on #file: phone pickers filter by file type and grey out .vcf files labeled as generic. The format is read from the contents after the pick */
+          t('#file').click();
           break;
         }
         case 'addpeople': {
@@ -20786,7 +20786,15 @@ function liKey(t) {
                 a && (u.imp.groups = a.checked);
                 for (const t of e)
                   try {
-                    cn(window.__P.detectAndParse(t.name, await t.text()), t.name);
+                    const s = await t.text(),
+                      k = (String(t.name).split('.').pop() || '').toLowerCase(),
+                      h = s.replace(/^\uFEFF/, '').trimStart();
+                    /* the picker shows every file, so skip anything that is not a vCard, CSV or JSON */
+                    if (/\u0000/.test(s.slice(0, 4e3)) || !(/^(vcf|vcard|csv|json|txt)$/.test(k) || /^BEGIN:VCARD/i.test(h) || '{' === h[0] || '[' === h[0])) {
+                      u.results.unshift({ file: t.name, error: 'This is not a contacts file. Pick a .vcf, .csv or .json file.' });
+                      continue;
+                    }
+                    cn(window.__P.detectAndParse(t.name, s), t.name);
                   } catch (e) {
                     u.results.unshift({ file: t.name, error: 'Could not read this file.' });
                   }
@@ -20799,7 +20807,7 @@ function liKey(t) {
                   Ga(),
                   ga();
                 const s = u.results[0];
-                s && !s.error && sn(s.added + s.merged + ' people from ' + e.length + (1 === e.length ? ' file' : ' files')),
+                s && (s.error ? sn(s.error) : sn(s.added + s.merged + ' people from ' + e.length + (1 === e.length ? ' file' : ' files'))),
                   s && !s.error && s.added && p.folders.filter((t) => !t.ex).length < 4 && setTimeout(bn, 900);
               })(e)
             )
