@@ -7426,6 +7426,338 @@ html.nomotion .tchk * { stroke-dashoffset: 0; }
   [data-act="landing"]:hover svg { transform: rotate(-12deg) scale(1.15); }
   [data-act="tourstart"]:hover svg { transform: translateX(3px); }
 }
+/* Starship: a dark only console theme. Cyan lines on near black, amber for the add button, mono labels with a // prefix */
+html[data-ui='ship']:not(#_) {
+  --bg: #05080f;
+  --surface: #0a121d;
+  --raise: #0f1b2a;
+  --ink: #e6f7ff;
+  --ink2: #a9cfe0;
+  --ink3: #7fb4c8;
+  --line: rgba(62, 230, 255, 0.34);
+  --line2: rgba(62, 230, 255, 0.15);
+  --accent: #3ee6ff;
+  --on-accent: #05080f;
+  --warn: #ff7b7b;
+  --good: #4dffa6;
+  --scrim: rgba(2, 4, 9, 0.74);
+  --l0: #ff6b78;
+  --l1: #ffb020;
+  --l2: #f2e24b;
+  --l3: #4dffa6;
+  --l4: #3ee6ff;
+  --l5: #98a4ff;
+  --l6: #ff5fd2;
+  --ship-amber: #ffb020;
+  --ship-glow: rgba(62, 230, 255, 0.5);
+  --ship-tint: rgba(62, 230, 255, 0.07);
+  --ship-hex: polygon(25% 6.7%, 75% 6.7%, 100% 50%, 75% 93.3%, 25% 93.3%, 0 50%);
+  --font-display: 'Chakra Petch', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --r: 2px;
+  color-scheme: dark;
+}
+html[data-ui='ship'] body {
+  background-color: var(--bg);
+  background-image: radial-gradient(520px 420px at 0 0, rgba(62, 230, 255, 0.13), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.2) 0 1px, transparent 1px 3px),
+    linear-gradient(rgba(62, 230, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(62, 230, 255, 0.05) 1px, transparent 1px);
+  background-size:
+    auto,
+    auto,
+    26px 26px,
+    26px 26px;
+  background-attachment: fixed;
+}
+html[data-ui='ship'] body::before {
+  background: var(--bg);
+}
+html[data-ui='ship'] h1,
+html[data-ui='ship'] h2,
+html[data-ui='ship'] h3 {
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
+}
+html[data-ui='ship'] .brand b,
+html[data-ui='ship'] h1 {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  text-shadow: 0 0 12px var(--ship-glow);
+}
+html[data-ui='ship'] .blogo {
+  color: #3ee6ff;
+  --l4: #ffb020;
+  --l6: #ff5fd2;
+  --accent: #3ee6ff;
+  filter: drop-shadow(0 0 5px var(--ship-glow));
+}
+html[data-ui='ship'] .cap,
+html[data-ui='ship'] .kindtag,
+html[data-ui='ship'] .lhead,
+html[data-ui='ship'] .ncl {
+  font-family: var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+html[data-ui='ship'] :is(.cap, .lhead, .ncl)::before {
+  content: '// ';
+  color: var(--accent);
+}
+html[data-ui='ship']
+  :is(
+    .list,
+    .fcard:not(.dashed),
+    .favtile,
+    .labcard,
+    .cocard,
+    .loccard,
+    .orbcard,
+    .mycard,
+    .acimp,
+    .acrow,
+    .result,
+    .pcard,
+    .flc,
+    .dupcard,
+    .mcard,
+    .act:not(.off),
+    .pself,
+    .lsel,
+    .exbtn,
+    .cloudcard,
+    .uiopt,
+    .menu
+  ) {
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background-color: rgba(10, 18, 29, 0.86);
+  background-image: linear-gradient(135deg, var(--accent) 0 5px, transparent 5px);
+  background-repeat: no-repeat;
+  box-shadow: none;
+}
+html[data-ui='ship'] .row {
+  border-top: 1px solid var(--line2);
+}
+html[data-ui='ship'] .row:first-child {
+  border-top: 0;
+}
+html[data-ui='ship'] .row .who b {
+  letter-spacing: 0.02em;
+}
+html[data-ui='ship'] .row .who span {
+  font: 400 11px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+html[data-ui='ship'] .row[aria-pressed='true'],
+html[data-ui='ship'] .row:hover {
+  background: var(--ship-tint);
+}
+html[data-ui='ship'] .lhead {
+  background: rgba(62, 230, 255, 0.05);
+  border-top: 1px solid var(--line2);
+}
+html[data-ui='ship'] :is(.btn, .chip, .pill, .tabs, .seg, .omodes button, .lg, .searchbox, .iconbtn, .geo, .tog, .tog i) {
+  border-radius: 2px;
+}
+html[data-ui='ship'] :is(.btn, .chip, .pill, .nav button, .tabs button, .seg button, .omodes button) {
+  font-family: var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+html[data-ui='ship'] :is(.btn, .chip, .pill, .iconbtn, .searchbox) {
+  border-color: var(--line);
+  background: var(--ship-tint);
+  box-shadow: none;
+}
+html[data-ui='ship'] .btn.primary,
+html[data-ui='ship'] .chip[aria-pressed='true'],
+html[data-ui='ship'] .seg button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+  font-weight: 700;
+  box-shadow: 0 0 16px var(--ship-glow);
+}
+html[data-ui='ship'] .btn.primary {
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  box-shadow: none;
+}
+html[data-ui='ship'] .chip[aria-pressed='true'] :is(svg, .cdot) {
+  color: var(--on-accent);
+}
+html[data-ui='ship'] .cdot {
+  border-radius: 0;
+  transform: rotate(45deg) scale(0.86);
+  box-shadow: 0 0 6px currentColor;
+}
+html[data-ui='ship'] .catbar .chip {
+  border-radius: 2px;
+}
+html[data-ui='ship'] .seg button {
+  border-radius: 2px;
+  background: var(--ship-tint);
+  border-color: var(--line);
+}
+html[data-ui='ship']
+  :is(input[type='text'], input[type='tel'], input[type='email'], input[type='date'], input[type='time'], select, textarea) {
+  border-radius: 2px;
+  border-color: var(--line);
+  background: var(--raise);
+}
+html[data-ui='ship'] .searchbox input {
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+}
+html[data-ui='ship'] .top,
+html[data-ui='ship'].desk .top::before {
+  background-color: var(--bg);
+  background-image: repeating-linear-gradient(90deg, rgba(62, 230, 255, 0.55) 0 1px, transparent 1px 8px);
+  background-size: 100% 6px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  border-bottom: 1px solid var(--line);
+}
+html[data-ui='ship'] .sheet {
+  border-radius: 0;
+  border-top: 2px solid var(--accent);
+  background-color: #070c15;
+  box-shadow: 0 -12px 40px rgba(62, 230, 255, 0.12);
+}
+html[data-ui='ship'] .grab {
+  background: linear-gradient(#070c15 65%, transparent);
+}
+html[data-ui='ship'] .fab {
+  width: 62px;
+  height: 62px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ship-amber);
+  color: #05080f;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  box-shadow: none;
+  filter: drop-shadow(0 0 10px rgba(255, 176, 32, 0.75));
+}
+html[data-ui='ship']:not(#_) .menu,
+html[data-ui='ship'] .toast {
+  border-radius: 2px;
+  border: 1px solid var(--accent);
+  background-color: #070c15;
+}
+html[data-ui='ship'] .toast {
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 12px;
+  color: var(--ink);
+}
+html[data-ui='ship'] .nav {
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+html[data-ui='ship'] .nav button {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--ink3);
+  border-radius: 0;
+}
+html[data-ui='ship'] .nav button[aria-current='page'] {
+  color: var(--accent);
+  background: var(--ship-tint);
+  box-shadow: inset 0 3px 0 var(--accent);
+  text-shadow: 0 0 8px var(--ship-glow);
+}
+@media (min-width: 900px) {
+  html[data-ui='ship'] .nav {
+    border: 0;
+  }
+  html[data-ui='ship'] .nav button {
+    font-size: 12px;
+  }
+  html[data-ui='ship'] .nav button[aria-current='page'] {
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  html[data-ui='ship'] .sheet {
+    border-top: 0;
+    border-left: 2px solid var(--accent);
+  }
+}
+html[data-ui='ship']:not(#_) .favtile.on,
+html[data-ui='ship']:not(#_) .pcard[aria-pressed='true'],
+html[data-ui='ship']:not(#_) .uiopt[aria-pressed='true'] {
+  border-color: var(--accent);
+  background-color: var(--ship-tint);
+  box-shadow: 0 0 14px rgba(62, 230, 255, 0.3);
+}
+html[data-ui='ship'] .tog[aria-pressed],
+html[data-ui='ship'] .tog {
+  border-color: var(--line);
+}
+/* hexagon portraits: the label ring stays round, like an orbit around the hexagon */
+.avh {
+  display: none;
+}
+html[data-ui='ship'] .avc {
+  display: none;
+}
+html[data-ui='ship'] .avh {
+  display: inline;
+  fill: var(--raise);
+  stroke: var(--accent);
+  stroke-opacity: 0.55;
+  stroke-width: 1;
+}
+html[data-ui='ship'] .av img {
+  border-radius: 0;
+  clip-path: var(--ship-hex);
+}
+.uiprev-ship {
+  background-image: linear-gradient(rgba(62, 230, 255, 0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(62, 230, 255, 0.12) 1px, transparent 1px),
+    linear-gradient(var(--pb), var(--pb));
+  background-size:
+    9px 9px,
+    9px 9px,
+    auto;
+}
+.uiprev-ship i {
+  box-shadow: inset 0 0 0 1px rgba(62, 230, 255, 0.5);
+}
+.uiprev-ship b {
+  border-radius: 0;
+  box-shadow: 0 0 8px rgba(62, 230, 255, 0.7);
+}
+.mock-ship {
+  box-shadow: inset 0 0 0 1px rgba(62, 230, 255, 0.4);
+}
+.mock-ship .mav {
+  border-radius: 0;
+  clip-path: polygon(25% 6.7%, 75% 6.7%, 100% 50%, 75% 93.3%, 25% 93.3%, 0 50%);
+  background: var(--mac);
+}
+.mock-ship .mtab i.on {
+  box-shadow: 0 0 8px var(--mac);
+}
+html[data-ui='ship'] .fcats button {
+  border-radius: 2px;
+  border-color: var(--line);
+  background: var(--ship-tint);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+html[data-ui='ship'] .fcats button[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 14px var(--ship-glow);
+}
+html[data-ui='ship'] .fcats button i {
+  border-radius: 0;
+  transform: rotate(45deg) scale(0.86);
+}
 /* Landing page */
 html.lpg-on, html.lpg-on body { overflow: hidden; }
 #lpg { position: fixed; inset: 0; z-index: 2147483000; background: #0A0F26; color: #fff; font-family: Inter, system-ui, -apple-system, sans-serif; opacity: 0; transition: opacity .35s ease; }
@@ -11685,12 +12017,14 @@ function liKey(t) {
         ['ios', 'Glassy'],
         ['atlas', 'Travel Atlas'],
         ['duo', 'Duo'],
+        ['ship', 'Starship'],
       ],
       T = {
         oneui: 'Inter:wght@400;500;600;700',
         ios: 'Inter:wght@400;500;600;700',
         atlas: 'Spectral:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Courier+Prime:wght@400;700',
         duo: 'Nunito:wght@600;700;800;900',
+        ship: 'Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700',
       };
     let O = 'oneui';
     function B(t) {
@@ -11708,7 +12042,7 @@ function liKey(t) {
       }
     }
     function N(t, e) {
-      B(t), E('cbs-ui', O), e || R();
+      B(t), F(), E('cbs-ui', O), e || R();
     }
     B(S('cbs-ui') || 'oneui');
     const I = matchMedia('(prefers-reduced-motion: reduce)'),
@@ -11717,7 +12051,8 @@ function liKey(t) {
     function F() {
       const t = S('cbs-theme'),
         e = document.documentElement;
-      'light' === t || 'dark' === t ? (e.dataset.theme = t) : delete e.dataset.theme;
+      /* Starship is dark only: it forces dark without touching the saved light or dark choice */
+      'ship' === O ? (e.dataset.theme = 'dark') : 'light' === t || 'dark' === t ? (e.dataset.theme = t) : delete e.dataset.theme;
     }
     function D() {
       document.documentElement.classList.toggle('nomotion', !q());
@@ -12239,7 +12574,7 @@ function liKey(t) {
             a +
             '" viewBox="0 0 44 44" aria-hidden="true" shape-rendering="geometricPrecision" style="flex:none">' +
             s +
-            '<circle cx="22" cy="22" r="16.2" style="fill:var(--raise)"/><text x="22" y="22.5" text-anchor="middle" dominant-baseline="central" style="font:650 14px var(--font-display);fill:var(--ink)">' +
+            '<circle class="avc" cx="22" cy="22" r="16.2" style="fill:var(--raise)"/><polygon class="avh" points="38.4,22 30.2,36.2 13.8,36.2 5.6,22 13.8,7.8 30.2,7.8"/><text x="22" y="22.5" text-anchor="middle" dominant-baseline="central" style="font:650 14px var(--font-display);fill:var(--ink)">' +
             e(Mt(t.name)) +
             '</text></svg>';
     }
@@ -15844,6 +16179,7 @@ function liKey(t) {
                                           ios: ['#DCEBFF', 'rgba(255,255,255,.75)', '#007AFF', '#000000', 18],
                                           atlas: ['#EBDBB2', '#F2E6C8', '#9C3B2A', '#3A2A18', 4],
                                           duo: ['#FFFFFF', '#FFFFFF', '#58CC02', '#3C3C3C', 12],
+                                          ship: ['#05080F', '#0A121D', '#3EE6FF', '#E6F7FF', 2],
                                         }[t];
                                         return (
                                           '<span class="uiprev uiprev-' +
@@ -16112,6 +16448,17 @@ function liKey(t) {
                                                     b: '2px',
                                                     bb: '4px',
                                                   },
+                                                  ship: {
+                                                    bg: 'linear-gradient(rgba(62,230,255,.1) 1px, transparent 1px) 0 0/10px 10px, linear-gradient(90deg, rgba(62,230,255,.1) 1px, transparent 1px) 0 0/10px 10px, #05080F',
+                                                    sf: '#0A121D',
+                                                    ln: 'rgba(62,230,255,.45)',
+                                                    ink: '#E6F7FF',
+                                                    ink3: '#4F7486',
+                                                    ac: '#3EE6FF',
+                                                    r: 1,
+                                                    b: '1px',
+                                                    bb: '1px',
+                                                  },
                                                 }[t],
                                                 a = '<span class="mrow"><i class="mav"></i><span><b></b><s></s></span></span>';
                                               return (
@@ -16168,7 +16515,9 @@ function liKey(t) {
                                         '</div>' +
                                         ('atlas' === O
                                           ? '<span style="color:var(--ink3);font-size:13px">Travel Atlas always stays light.</span>'
-                                          : '') +
+                                          : 'ship' === O
+                                            ? '<span style="color:var(--ink3);font-size:13px">Starship always stays dark.</span>'
+                                            : '') +
                                         '</div><div class="sec"><span class="ncl">Motion</span><div class="list"><button class="row swrow" data-act="motiontog" aria-pressed="' +
                                         ('off' !== S('cbs-motion')) +
                                         '"><span class="who"><b>Animations</b><span>' +
