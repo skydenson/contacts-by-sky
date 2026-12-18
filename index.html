@@ -7400,7 +7400,9 @@ html.fxreveal .fcard:nth-child(n+4), html.fxreveal .list > .row:nth-child(n+4) {
 @keyframes fxRise { from { opacity: 0; transform: translateY(12px); } }
 
 /* 14 dropdown menu morph */
-.sortpop { transform-origin: top right; animation: fxMorph var(--fx-dur) var(--fx-spring) both; }
+.sortpop { transform-origin: calc(100% - 22px) -30px; animation: fxFromBtn var(--fx-dur) var(--fx-spring) both; }
+.toolbar.dock .sortpop { transform-origin: calc(100% - 22px) calc(100% + 30px); }
+@keyframes fxFromBtn { from { opacity: 0; transform: scale(.3); } 55% { opacity: 1; } }
 .sortpop > * { animation: fxGooItem .3s var(--fx-ease) both; animation-delay: .08s; }
 @keyframes fxMorph { from { opacity: 0; clip-path: inset(0 0 calc(100% - 40px) calc(100% - 44px) round 14px); transform: scale(.96); } to { clip-path: inset(0 0 0 0 round 16px); } }
 
@@ -7854,6 +7856,117 @@ html[data-ui='ship'] .fcats button i {
 }
 .uigrid.big .mock .mtab i.on {
   width: 22px;
+}
+
+/* skeleton handoff: the shimmer band sweeps across and uncovers the real cards under it */
+#fxskel.handoff {
+  background: var(--bg);
+  pointer-events: none;
+  -webkit-mask: linear-gradient(100deg, transparent 38%, #000 62%) 100% 0 / 300% 100% no-repeat;
+  mask: linear-gradient(100deg, transparent 38%, #000 62%) 100% 0 / 300% 100% no-repeat;
+  animation: fxHand 0.8s var(--fx-ease) forwards;
+}
+@keyframes fxHand {
+  to {
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+}
+/* button to progress */
+.fxprog {
+  position: fixed;
+  z-index: 95;
+  height: var(--h, 44px);
+  transform: translateY(-50%);
+  overflow: hidden;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  transition:
+    height var(--fx-dur) var(--fx-ease),
+    border-radius var(--fx-dur) var(--fx-ease),
+    background-color 0.25s,
+    opacity 0.3s;
+}
+.fxprog.bar {
+  height: 6px;
+  border-radius: 3px !important;
+  background-color: color-mix(in srgb, var(--accent) 22%, transparent) !important;
+}
+.fxprog i {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: scaleX(var(--p, 0));
+  transform-origin: left;
+  transition: transform 0.3s var(--fx-ease);
+  opacity: 0;
+}
+.fxprog.bar i {
+  opacity: 1;
+}
+.fxprog b {
+  display: grid;
+  color: var(--on-accent);
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity 0.2s,
+    transform 0.35s var(--fx-spring);
+}
+.fxprog.ok {
+  background-color: var(--accent) !important;
+}
+.fxprog.ok b {
+  opacity: 1;
+  transform: none;
+}
+.fxprog.out {
+  opacity: 0;
+}
+html[data-ui='ship'] .fxprog.bar i,
+html[data-ui='ship'] .fxprog.ok {
+  box-shadow: 0 0 12px var(--ship-glow);
+}
+/* search expand (phones): search rests as an icon beside the tools, unrolls into the field and pushes the tools aside */
+html:not(.desk) .toolbar:not(.fmode) .sortpop {
+  left: 0;
+  right: auto;
+}
+html:not(.desk) .toolbar > .searchbox {
+  transition:
+    flex-basis var(--fx-dur) var(--fx-ease),
+    flex-grow var(--fx-dur) var(--fx-ease),
+    padding var(--fx-dur) var(--fx-ease);
+}
+html:not(.desk) .toolbar:not(.fmode) > .searchbox:has(input:placeholder-shown):not(:focus-within) {
+  flex: 0 0 46px;
+  padding: 0;
+  gap: 0;
+  justify-content: center;
+  cursor: pointer;
+}
+html:not(.desk) .toolbar:not(.fmode) > .searchbox:has(input:placeholder-shown):not(:focus-within) input {
+  flex: 0 0 0;
+  width: 0;
+  opacity: 0;
+}
+html:not(.desk) .toolbar > :not(.searchbox) {
+  max-width: 80px;
+  transition:
+    transform var(--fx-dur) var(--fx-ease),
+    opacity 0.2s,
+    max-width var(--fx-dur) var(--fx-ease),
+    margin var(--fx-dur) var(--fx-ease);
+}
+html:not(.desk) .toolbar:not(.fmode):has(> .searchbox:focus-within) > :not(.searchbox),
+html:not(.desk) .toolbar:not(.fmode):has(> .searchbox input:not(:placeholder-shown)) > :not(.searchbox) {
+  max-width: 0;
+  margin-left: -10px;
+  opacity: 0;
+  transform: translateX(70px);
+  pointer-events: none;
+  overflow: hidden;
 }
 /* Landing page */
 html.lpg-on, html.lpg-on body { overflow: hidden; }
@@ -18870,7 +18983,19 @@ function liKey(t) {
     }
     function fxSkel(t) {
       const e = document.getElementById('fxskel');
-      if (!t) return e && (e.classList.add('done'), setTimeout(() => e.remove(), 350), document.documentElement.classList.add('fxreveal'), setTimeout(() => document.documentElement.classList.remove('fxreveal'), 1200)), void 0;
+      if (!t) {
+        /* handoff: the skeleton lifts over the real content and its shimmer band wipes it away, uncovering the cards in place */
+        if (!e) return;
+        if (!q()) return void e.remove();
+        const s = e.offsetTop,
+          o = e.offsetLeft,
+          r = e.offsetWidth;
+        return (
+          Object.assign(e.style, { position: 'absolute', top: s + 'px', left: o + 'px', width: r + 'px', zIndex: 25 }),
+          setTimeout(() => e.classList.add('handoff'), 60),
+          void setTimeout(() => e.remove(), 1000)
+        );
+      }
       if (e) return;
       const a = document.querySelector('main') || document.body,
         n = document.createElement('div');
@@ -18881,6 +19006,63 @@ function liKey(t) {
           Array.from({ length: 6 }, () => '<div class="r"><i class="a"></i><span><i class="l"></i><i class="l s"></i></span></div>').join('')),
         a.prepend(n);
     }
+    /* button to progress: a layer over the button shrinks it into a bar, fills while the work runs, flashes a check, then gives the button back */
+    function fxProg(b, t) {
+      const e = Promise.resolve(t);
+      if (!b || !q()) return e;
+      const a = '[data-act="' + b.dataset.act + '"]' + (b.dataset.t ? '[data-t="' + b.dataset.t + '"]' : ''),
+        n = getComputedStyle(b),
+        s = document.createElement('div');
+      (s.className = 'fxprog'),
+        s.setAttribute('aria-hidden', 'true'),
+        (s.style.borderRadius = n.borderRadius),
+        (s.style.backgroundColor = /rgba\(0, 0, 0, 0\)|transparent/.test(n.backgroundColor) ? 'var(--surface)' : n.backgroundColor),
+        (s.innerHTML = '<i></i><b>' + l('check', 18) + '</b>'),
+        document.body.appendChild(s);
+      let o = b,
+        r = !0,
+        c = !0,
+        d = 0.06;
+      const h = () => {
+        if (!r) return;
+        if ((o && o.isConnected) || (o = document.querySelector(a)), !o || !o.offsetParent) return (r = !1), void s.remove();
+        o.style.visibility = c ? 'hidden' : '';
+        const t = o.getBoundingClientRect();
+        (s.style.left = t.left + 'px'), (s.style.top = t.top + t.height / 2 + 'px'), (s.style.width = t.width + 'px'), s.style.setProperty('--h', t.height + 'px'), requestAnimationFrame(h);
+      };
+      h(), s.offsetWidth, s.classList.add('bar');
+      const p = setInterval(() => {
+          (d += (0.9 - d) * 0.1), s.style.setProperty('--p', d.toFixed(3));
+        }, 120),
+        f = () => {
+          clearInterval(p),
+            s.style.setProperty('--p', 1),
+            setTimeout(() => {
+              s.classList.remove('bar'), s.classList.add('ok');
+            }, 340),
+            setTimeout(() => {
+              (c = !1), s.classList.add('out');
+            }, 1e3),
+            setTimeout(() => {
+              (r = !1), o && (o.style.visibility = ''), s.remove();
+            }, 1350);
+        };
+      return e.then(f, f), e;
+    }
+    /* origin aware menus: a popup grows out of the button that opened it */
+    function fxFrom(t) {
+      const e = t.closest('.sortwrap'),
+        a = e && e.querySelector('[data-act="sortmenu"]');
+      if (!a) return;
+      const n = a.getBoundingClientRect(),
+        s = t.getBoundingClientRect();
+      t.style.transformOrigin = Math.round(n.left + n.width / 2 - s.left) + 'px ' + Math.round(n.top + n.height / 2 - s.top) + 'px';
+    }
+    new MutationObserver((t) => {
+      for (const e of t)
+        for (const t of e.addedNodes)
+          1 === t.nodeType && (t.classList.contains('sortpop') ? fxFrom(t) : t.querySelector && t.querySelectorAll('.sortpop').forEach(fxFrom));
+    }).observe(document.documentElement, { childList: !0, subtree: !0 });
     function fxScan() {
       q() &&
         document.querySelectorAll('.num[data-k]:not([data-fx])').forEach((t) => {
@@ -19340,14 +19522,17 @@ function liKey(t) {
             n = aa() && window.Capacitor.Plugins.ContactIntent;
           e && (u.imp.groups = e.checked);
           n &&
-            n
+            fxProg(
+              r,
+              n
               .readPhone()
               .then((t) => {
-                t && t.vcard ? impRun([{ name: 'Phone contacts.vcf', text: async () => t.vcard }]) : sn('No contacts found on this phone');
+                return t && t.vcard ? impRun([{ name: 'Phone contacts.vcf', text: async () => t.vcard }]) : void sn('No contacts found on this phone');
               })
               .catch((t) =>
                 sn(t && /denied/.test(String(t.message || t)) ? 'Allow Contacts access in Settings to import from this phone' : 'Could not read the phone\'s contacts'),
-              );
+              ),
+            );
           break;
         }
         case 'pickfiles': {
@@ -20071,9 +20256,9 @@ function liKey(t) {
         case 'gcontacts':
           !(async function () {
             if (gUse()) {
-              if (!fo) return void (await gSignIn(!0).then((t) => t && Co(t, !1)));
+              if (!fo) return void (await gSignIn(!0).then((t) => t && fxProg(r, Co(t, !1))));
               try {
-                Co(await gAuth(!0, [ko]), !1);
+                fxProg(r, Co(await gAuth(!0, [ko]), !1));
               } catch (t) {
                 sn('Google did not share your contacts. Try again and tick the contacts box.');
               }
@@ -20236,7 +20421,7 @@ function liKey(t) {
           break;
         case 'gsyncnow':
           (gLoud = !0),
-            Eo().then(() => {
+            fxProg(r, Eo()).then(() => {
             (gLoud = !1), sn('cloud' === m ? 'Backed up' : bo || 'Backup failed'), ga();
           });
           break;
