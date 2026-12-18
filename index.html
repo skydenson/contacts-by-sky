@@ -7928,28 +7928,10 @@ html[data-ui='ship'] .fxprog.bar i,
 html[data-ui='ship'] .fxprog.ok {
   box-shadow: 0 0 12px var(--ship-glow);
 }
-/* search expand (phones): search rests as an icon beside the tools, unrolls into the field and pushes the tools aside */
+/* search expand (phones): the search bar keeps its normal size; while typing it stretches over the tools, which slide aside, and it returns to its normal size when you leave it */
 html:not(.desk) .toolbar:not(.fmode) .sortpop {
   left: 0;
   right: auto;
-}
-html:not(.desk) .toolbar > .searchbox {
-  transition:
-    flex-basis var(--fx-dur) var(--fx-ease),
-    flex-grow var(--fx-dur) var(--fx-ease),
-    padding var(--fx-dur) var(--fx-ease);
-}
-html:not(.desk) .toolbar:not(.fmode) > .searchbox:has(input:placeholder-shown):not(:focus-within) {
-  flex: 0 0 46px;
-  padding: 0;
-  gap: 0;
-  justify-content: center;
-  cursor: pointer;
-}
-html:not(.desk) .toolbar:not(.fmode) > .searchbox:has(input:placeholder-shown):not(:focus-within) input {
-  flex: 0 0 0;
-  width: 0;
-  opacity: 0;
 }
 html:not(.desk) .toolbar > :not(.searchbox) {
   max-width: 80px;
@@ -7959,9 +7941,11 @@ html:not(.desk) .toolbar > :not(.searchbox) {
     max-width var(--fx-dur) var(--fx-ease),
     margin var(--fx-dur) var(--fx-ease);
 }
-html:not(.desk) .toolbar:not(.fmode):has(> .searchbox:focus-within) > :not(.searchbox),
-html:not(.desk) .toolbar:not(.fmode):has(> .searchbox input:not(:placeholder-shown)) > :not(.searchbox) {
+html:not(.desk) .toolbar:not(.fmode):has(> .searchbox:focus-within) > :not(.searchbox) {
   max-width: 0;
+  min-width: 0;
+  padding: 0;
+  border-width: 0;
   margin-left: -10px;
   opacity: 0;
   transform: translateX(70px);
