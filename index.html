@@ -7978,6 +7978,112 @@ html:not(.desk) .toolbar:not(.fmode):has(> .searchbox:focus-within) > :not(.sear
 .watline svg {
   color: #25d366;
 }
+
+/* extra Google accounts under the Google Contacts card */
+.gaccts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -4px 0 12px;
+}
+.gacct {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.gacct button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 10px;
+  font-size: 13px;
+  color: var(--ink);
+  background: none;
+  border: 0;
+}
+.gacct button.x {
+  padding: 0 10px 0 4px;
+  color: var(--ink3);
+}
+.gacct svg:first-child {
+  width: 16px;
+  height: 16px;
+}
+/* press and hold quick actions */
+.qact {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+}
+.qa-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+  animation: qaFade 0.2s both;
+}
+.qa-card {
+  position: absolute;
+  width: min(340px, calc(100vw - 24px));
+  box-sizing: border-box;
+  padding: 12px;
+  border-radius: calc(var(--r, 16px) + 6px);
+  background: var(--raise);
+  border: 1px solid var(--line);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+  animation: fxFromBtn var(--fx-dur, 0.3s) var(--fx-spring, ease) both;
+}
+.qa-name {
+  display: block;
+  padding: 2px 4px 10px;
+  font-size: 15px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.qa-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.qa {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 64px;
+  padding: 10px 4px;
+  border-radius: var(--r, 12px);
+  background: var(--surface);
+  border: 1px solid var(--line2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  text-align: center;
+  text-decoration: none;
+}
+.qa svg {
+  color: var(--accent);
+}
+.qa.off {
+  opacity: 0.4;
+}
+.qact.out {
+  opacity: 0;
+  transition: opacity 0.16s;
+}
+@keyframes qaFade {
+  from {
+    opacity: 0;
+  }
+}
+html.nomotion .qa-card,
+html.nomotion .qa-scrim {
+  animation: none;
+}
 /* Landing page */
 html.lpg-on, html.lpg-on body { overflow: hidden; }
 #lpg { position: fixed; inset: 0; z-index: 2147483000; background: #0A0F26; color: #fff; font-family: Inter, system-ui, -apple-system, sans-serif; opacity: 0; transition: opacity .35s ease; }
@@ -16454,9 +16560,33 @@ function liKey(t) {
                                             : 'Sign in with Google to add everyone saved in your Google account. It only reads: nothing there is changed.') +
                                           '</span>' +
                                           ('1' === S('cbs-gimported')
-                                            ? '<i>' + (S('cbs-gimat') ? 'Imported ' + e(waDate(S('cbs-gimat'))) : 'Imported before') + '. Tap to pick up new people.</i>'
+                                            ? '<i>' + (S('cbs-gimat') ? 'Imported ' + e(waDate(S('cbs-gimat'))) : 'Imported before') + '. New people are picked up once a day.</i>'
                                             : '') +
-                                          '</span></button>'
+                                          '</span></button>' +
+                                          (fo && gUse()
+                                            ? '<div class="gaccts">' +
+                                              gAccts()
+                                                .map(
+                                                  (t) =>
+                                                    '<span class="gacct"><button data-act="gacctrun" data-e="' +
+                                                    e(t.email) +
+                                                    '">' +
+                                                    Bo +
+                                                    '<span>' +
+                                                    e(t.email) +
+                                                    '</span></button><button class="x" data-act="gacctdel" data-e="' +
+                                                    e(t.email) +
+                                                    '" aria-label="Stop importing from ' +
+                                                    e(t.email) +
+                                                    '">' +
+                                                    l('x', 14) +
+                                                    '</button></span>',
+                                                )
+                                                .join('') +
+                                              '<button class="btn sm" data-act="gaddacct">' +
+                                              l('plus', 14) +
+                                              'Add another Google account</button></div>'
+                                            : '')
                                         : '') +
                                       (aa() && window.Capacitor.Plugins.ContactIntent
                                         ? '<button class="acimp" data-act="phoneimp"><span class="aci ph">' +
@@ -17349,6 +17479,66 @@ function liKey(t) {
               .join('') +
             '</div>';
     }
+    /* CRM > Companies: every company across your contacts, biggest first */
+    function coAll() {
+      const t = Fa(p.contacts).filter((t) => 'No company' !== t.name),
+        a = u.crmCo && t.find((t) => t.key === u.crmCo),
+        s =
+          '<nav class="crumbs crmcrumbs"><button class="iconbtn crumb-back" data-act="' +
+          (a ? 'crmco' : 'crmtab') +
+          '" data-k="' +
+          (a ? '' : 'loc') +
+          '" aria-label="Back">' +
+          l('back', 18) +
+          '</button><button data-act="crmtab" data-k="loc">Groups</button><span>›</span>' +
+          (a ? '<button data-act="crmco" data-k="">Companies</button><span>›</span><b>' + e(a.name) + '</b>' : '<b>Companies</b>') +
+          '</nav>';
+      return a
+        ? s +
+            '<div class="section-h"><h2>' +
+            e(a.name) +
+            '</h2><span class="cap">' +
+            a.list.length +
+            '</span></div><div class="list crmlist">' +
+            a.list
+              .slice()
+              .sort(o)
+              .map((t) => ja(t, !1))
+              .join('') +
+            '</div>'
+        : s +
+            (t.length
+              ? '<div class="cogrid">' +
+                t
+                  .map((t) => {
+                    const a = t.list
+                        .slice(0, 4)
+                        .map((t) => Ct(t, 28))
+                        .join(''),
+                      s = Array.from(new Set(t.list.map((t) => t.title).filter(Boolean)))
+                        .slice(0, 2)
+                        .join(', ');
+                    return (
+                      '<button class="cocard cobtn" data-act="crmco" data-k="' +
+                      e(t.key) +
+                      '"><span class="cohead"><span class="coav">' +
+                      e(t.name.slice(0, 1).toUpperCase()) +
+                      '</span><span class="who"><b>' +
+                      e(t.name) +
+                      '</b><span>' +
+                      n(t.list.length, 'person', 'people') +
+                      (s ? ' · ' + e(s) : '') +
+                      '</span></span><span class="faces">' +
+                      a +
+                      '</span>' +
+                      le +
+                      '</span></button>'
+                    );
+                  })
+                  .join('') +
+                '</div>'
+              : '<div class="list"><div class="empty">Add a company to people and they show up here.</div></div>');
+    }
     function Pa(t, e, a) {
       const n = (t, e) => (t.fu || '').localeCompare(e.fu || '') || o(t, e),
         s = t.filter((t) => t.fu && t.fu < e).sort(n),
@@ -17388,7 +17578,7 @@ function liKey(t) {
       const e = t('#crmbody');
       if (!e) return Ga();
       const a = p.contacts.filter(Ea);
-      e.innerHTML = 'fu' === u.crmTab ? Pa(a, Na(new Date()), Ia(7)) : Da(a);
+      e.innerHTML = 'co' === u.crmTab ? coAll() : 'fu' === u.crmTab ? Pa(a, Na(new Date()), Ia(7)) : Da(a);
     }
     function Ga() {
       document.documentElement.classList.toggle('desk', Ca()),
@@ -18148,10 +18338,18 @@ function liKey(t) {
                             l('check', 16) +
                             'Follow ups' +
                             (s ? ' <span class="badge">' + s + '</span>' : o ? ' <span class="cap">' + o + '</span>' : '') +
-                            '</button><button class="btn primary" data-act="mtnew">' +
+                            '</button><button class="btn" data-act="crmtab" data-k="' +
+                            ('co' === u.crmTab ? 'loc' : 'co') +
+                            '"' +
+                            ('co' === u.crmTab ? ' aria-pressed="true"' : '') +
+                            '>' +
+                            l('briefcase', 16) +
+                            'Companies</button><button class="btn primary" data-act="mtnew">' +
                             l('plus', 16) +
                             'Meeting</button></div>';
-                          return 'fu' === u.crmTab
+                          return 'co' === u.crmTab
+                            ? i + '<div id="crmbody">' + coAll() + '</div>'
+                            : 'fu' === u.crmTab
                             ? i +
                                 '<nav class="crumbs crmcrumbs"><button class="iconbtn crumb-back" data-act="crmtab" data-k="loc" aria-label="Back to groups">' +
                                 l('back', 18) +
@@ -19208,6 +19406,96 @@ function liKey(t) {
       },
       !0,
     );
+    /* press and hold a person: Call, Text, WhatsApp, Add to folder, growing out of the row */
+    const QaH = { t: 0 };
+    function qaClose() {
+      const t = document.getElementById('qact');
+      t && (t.classList.add('out'), setTimeout(() => t.remove(), 180));
+    }
+    function qaOpen(t, a) {
+      const s = p.contacts.find((t) => t.id === a);
+      if (!s) return;
+      qaClose(), P(12);
+      const o = s.phones[0] ? Je(s.phones[0]) : null,
+        i = (t, a, n, s) =>
+          t
+            ? '<a class="qa" href="' + e(t) + '"' + (/^https/.test(t) ? ' target="_blank" rel="noopener"' : '') + ' data-qa="1">' + l(a, 20) + '<span>' + n + '</span></a>'
+            : '<span class="qa off">' + l(a, 20) + '<span>' + n + '</span></span>',
+        r = document.createElement('div');
+      (r.id = 'qact'),
+        (r.className = 'qact'),
+        r.setAttribute('role', 'menu'),
+        r.setAttribute('aria-label', 'Quick actions for ' + Vt(s)),
+        (r.innerHTML =
+          '<div class="qa-scrim" data-qa="1"></div><div class="qa-card"><b class="qa-name">' +
+          e(Vt(s)) +
+          '</b><div class="qa-row">' +
+          i(o && 'tel:' + o.tel, 'call', 'Call') +
+          i(o && 'sms:' + o.tel, 'msg', 'Text') +
+          i(o && o.ok && 'https://wa.me/' + o.wa, 'wa', 'WhatsApp') +
+          '<button class="qa" data-qa="fold" data-id="' +
+          s.id +
+          '">' +
+          l('folder', 20) +
+          '<span>Add to folder</span></button></div></div>'),
+        document.body.appendChild(r);
+      const c = r.querySelector('.qa-card'),
+        d = t.getBoundingClientRect(),
+        h = { width: c.offsetWidth, height: c.offsetHeight },
+        f = Math.max(12, Math.min(innerWidth - h.width - 12, d.left + d.width / 2 - h.width / 2)),
+        m = d.bottom + 8 + h.height < innerHeight - 12 ? d.bottom + 8 : Math.max(12, d.top - 8 - h.height);
+      (c.style.left = f + 'px'),
+        (c.style.top = m + 'px'),
+        (c.style.transformOrigin = Math.round(d.left + d.width / 2 - f) + 'px ' + Math.round(d.top + d.height / 2 - m) + 'px'),
+        r.addEventListener('click', (t) => {
+          const e = t.target.closest('[data-qa]');
+          if (!e) return;
+          const a = e.dataset.qa;
+          'fold' === a && (t.preventDefault(), vn('contact', s.folders, null, s.id)), setTimeout(qaClose, 'fold' === a ? 0 : 150);
+        });
+    }
+    document.addEventListener(
+      'pointerdown',
+      (t) => {
+        const e = t.target.closest('.row[data-act="rowtap"], .favtile[data-id]');
+        if (!e || u.selecting || (t.pointerType === 'mouse' && 0 !== t.button)) return;
+        (QaH.el = e), (QaH.x = t.clientX), (QaH.y = t.clientY), clearTimeout(QaH.t);
+        QaH.t = setTimeout(() => {
+          (QaH.fired = !0), qaOpen(e, e.dataset.id);
+        }, 520);
+      },
+      !0,
+    );
+    document.addEventListener(
+      'pointermove',
+      (t) => {
+        QaH.el && Math.hypot(t.clientX - QaH.x, t.clientY - QaH.y) > 10 && (clearTimeout(QaH.t), (QaH.el = null));
+      },
+      !0,
+    );
+    ['pointerup', 'pointercancel'].forEach((t) =>
+      document.addEventListener(
+        t,
+        () => {
+          clearTimeout(QaH.t), (QaH.el = null);
+        },
+        !0,
+      ),
+    );
+    document.addEventListener(
+      'click',
+      (t) => {
+        QaH.fired && t.target.closest('.row[data-act="rowtap"], .favtile[data-id]') && (t.stopPropagation(), t.preventDefault()), (QaH.fired = !1);
+      },
+      !0,
+    );
+    document.addEventListener(
+      'contextmenu',
+      (t) => {
+        t.target.closest('.row[data-act="rowtap"], .favtile[data-id]') && t.preventDefault();
+      },
+      !0,
+    );
     const fmCancelHold = () => {
       clearTimeout(Fm.t), clearTimeout(Fm.t2), Fm.card && !Fm.on && (Fm.card.classList.remove('fm-hold'), (Fm.card = null));
     };
@@ -19295,7 +19583,7 @@ function liKey(t) {
           u.selecting ? (u.sel.has(d) ? u.sel.delete(d) : u.sel.add(d), Ae(), za()) : ((u.favOpen = u.favOpen === d ? null : d), Ee());
           break;
         case 'crmtab':
-          (u.crmTab = r.dataset.k), Ga(), window.scrollTo(0, 0);
+          (u.crmTab = r.dataset.k), (u.crmCo = null), Ga(), window.scrollTo(0, 0);
           break;
         case 'crmloc':
           (u.crmLoc = r.dataset.k || null), (u.crmCo = null), Ra();
@@ -19565,6 +19853,23 @@ function liKey(t) {
             .catch(() => sn('Could not open the file picker'));
           break;
         }
+        case 'gaddacct':
+        case 'gacctrun':
+          !(async function () {
+            try {
+              const t = await gOther();
+              if (!t) return;
+              if (fo && t.email && t.email === fo.email) return void fxProg(r, Co(t.token, !1));
+              await fxProg(r, Co(t.token, !1, !1, t.email || 'another account'));
+              ga();
+            } catch (t) {
+              /denied|popup|cancel/i.test(String(t && t.message)) || sn('Google did not share contacts from that account');
+            }
+          })();
+          break;
+        case 'gacctdel':
+          E('cbs-gaccts', JSON.stringify(gAccts().filter((t) => t.email !== r.dataset.e))), ga(), sn('Stopped importing from ' + r.dataset.e + '. People already imported stay.');
+          break;
         case 'waimp': {
           const e = window.Capacitor.Plugins.ContactIntent;
           e.pickFiles()
@@ -24686,10 +24991,79 @@ function liKey(t) {
         r.name ? r : null
       );
     }
-    async function Co(t, e) {
+    /* extra Google accounts whose contacts are imported (the backup stays on the main account) */
+    function gAccts() {
+      try {
+        return JSON.parse(S('cbs-gaccts') || '[]') || [];
+      } catch (t) {
+        return [];
+      }
+    }
+    function gAcctSave(t) {
+      if (!t || (fo && fo.email === t)) return;
+      const e = gAccts().filter((e) => e.email !== t);
+      e.push({ email: t, at: new Date().toISOString() }), E('cbs-gaccts', JSON.stringify(e));
+    }
+    /* pick any Google account and get read access to its contacts, without touching the signed in account */
+    async function gOther() {
+      if (gNative()) {
+        const t = window.Capacitor.Plugins.SocialLogin;
+        gAuth.init || (await t.initialize({ google: { webClientId: GC.id, mode: 'online' } }), (gAuth.init = !0));
+        const e = await t.login({ provider: 'google', options: { scopes: [ko], forcePrompt: !0 } }),
+          a = (e && e.result) || {};
+        if (!a.accessToken || !a.accessToken.token) throw new Error('denied');
+        return { token: a.accessToken.token, email: (a.profile && a.profile.email) || '' };
+      }
+      return (
+        await gLib(),
+        new Promise((t, e) => {
+          google.accounts.oauth2
+            .initTokenClient({
+              client_id: GC.id,
+              scope: 'openid email ' + ko,
+              callback: async (a) => {
+                if (!a || !a.access_token) return e(new Error('denied'));
+                let n = '';
+                try {
+                  n = (await (await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: 'Bearer ' + a.access_token } })).json()).email || '';
+                } catch (t) {}
+                t({ token: a.access_token, email: n });
+              },
+              error_callback: () => e(new Error('popup')),
+            })
+            .requestAccessToken({ prompt: 'select_account consent' });
+        })
+      );
+    }
+    /* once a day, quietly pick up new people from Google Contacts (and, on Android, the extra accounts) */
+    let gDailyBusy = !1;
+    async function gDaily() {
+      if (gDailyBusy || !fo || '1' !== S('cbs-gimported') || !gUse()) return;
+      if (Date.now() - (Date.parse(S('cbs-gimat') || '') || 0) < 864e5) return;
+      gDailyBusy = !0;
+      try {
+        const t = gNative() && window.Capacitor.Plugins.GAuth;
+        let e = null;
+        try {
+          t ? (e = ((await t.token({ scopes: [gDrive, ko], email: fo.email || '' })) || {}).token) : gTok && gExp > Date.now() && (e = gTok);
+        } catch (t) {}
+        if ((e && (await Co(e, !1, !0)), t))
+          for (const e of gAccts())
+            try {
+              const a = ((await t.token({ scopes: [ko], email: e.email })) || {}).token;
+              a && (await Co(a, !1, !0, e.email));
+            } catch (t) {}
+      } finally {
+        gDailyBusy = !1;
+      }
+    }
+    document.addEventListener('visibilitychange', () => {
+      'visible' === document.visibilityState && setTimeout(gDaily, 2e3);
+    });
+    async function Co(t, e, q, g) {
       let a;
       try {
-        sn('Reading your Google contacts'),
+        q || sn(g ? 'Reading contacts from ' + g : 'Reading your Google contacts'),
           (a = await (async function (t) {
             const e = [];
             let a = '';
@@ -24713,6 +25087,7 @@ function liKey(t) {
             return e;
           })(t));
       } catch (t) {
+        if (q) return;
         return (
           (Mo = null),
           401 === t.status
@@ -24727,6 +25102,15 @@ function liKey(t) {
         );
       }
       const s = a.map(xo).filter(Boolean);
+      if (q || g) {
+        /* a daily check, or an extra Google account: merge quietly, and say only what changed */
+        if (!s.length) return void (q || sn(g + ' has no contacts to bring in'));
+        u.imp || (u.imp = { folders: [], groups: !0 }), u.results || (u.results = []);
+        cn({ contacts: s, source: 'Google' }, 'Google Contacts' + (g ? ' (' + g + ')' : ''));
+        const t = (u.results[0] && u.results[0].added) || 0;
+        g ? gAcctSave(g) : E('cbs-gimat', new Date().toISOString());
+        return void (q ? t && (sn(n(t, 'new person', 'new people') + ' from ' + (g || 'Google Contacts')), Ga()) : (va({ type: 'import' }), Ga()));
+      }
       s.length
         ? !e ||
           (await wo(
@@ -25073,7 +25457,7 @@ function liKey(t) {
       } catch (t) {
         401 === t.status ? ((bo = 'Tap Back up to reconnect Google Drive.'), V('error')) : (V('error'), sn('Signed in, but the Google Drive backup could not load. It will retry.'));
       }
-      fxSkel(!1), Ma(), u.sheet && 'account' === u.sheet.type && ga();
+      fxSkel(!1), Ma(), u.sheet && 'account' === u.sheet.type && ga(), setTimeout(gDaily, 4e3);
     }
     async function gPush() {
       if (!fo || !p || p.examples || !p.contacts.length || go) return;
