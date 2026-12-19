@@ -7952,6 +7952,32 @@ html:not(.desk) .toolbar:not(.fmode):has(> .searchbox:focus-within) > :not(.sear
   pointer-events: none;
   overflow: hidden;
 }
+
+.acintro {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--ink2);
+}
+.acimp i.warn {
+  color: var(--warn);
+}
+.aci.wa {
+  background: #25d366;
+}
+.aci.ph {
+  background: var(--accent);
+}
+.watline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--ink2);
+}
+.watline svg {
+  color: #25d366;
+}
 /* Landing page */
 html.lpg-on, html.lpg-on body { overflow: hidden; }
 #lpg { position: fixed; inset: 0; z-index: 2147483000; background: #0A0F26; color: #fff; font-family: Inter, system-ui, -apple-system, sans-serif; opacity: 0; transition: opacity .35s ease; }
@@ -15523,7 +15549,11 @@ function liKey(t) {
             Re(t) +
             '</div></div><div class="sec"><label class="cap" for="notes">Notes</label><textarea id="notes" data-field="notes" placeholder="How you met, and anything worth remembering">' +
             e(t.notes) +
-            '</textarea></div>' +
+            '</textarea>' +
+            (t.wat
+              ? '<p class="watline">' + l('wa', 15) + 'Last talked on WhatsApp ' + e(waDate(t.wat)) + (t.wan ? ', ' + t.wan + ' messages' : '') + '</p>'
+              : '') +
+            '</div>' +
             (Ea(t) || t.fu
               ? '<div class="sec"><span class="cap">Follow up</span><div class="furow"><input type="date" data-field="fu" value="' +
                 e(t.fu || '') +
@@ -16412,29 +16442,63 @@ function liKey(t) {
                                           '" rel="noopener"><span class="aci apk">' +
                                           l('phone2', 22) +
                                           '</span><span><b>Download the app</b><span>Get Contacts by Sky on your Android phone. Open the file once it downloads and allow installs from your browser if asked. Sign in with Google there and your contacts follow you.</span></span></a></div>') +
-                                      '<div class="sec"><span class="ncl">Import</span>' +
+                                      '<div class="sec"><span class="ncl">Connect</span><p class="acintro">Bring people in from the places you already keep them. Contacts by Sky only reads what you choose. Nothing is posted and nobody is notified.</p>' +
                                       (Lo()
                                         ? '<button class="acimp" data-act="gcontacts"><span class="aci gc">' +
                                           Bo +
-                                          '</span><span><b>Import from Google Contacts</b><span>' +
+                                          '</span><span><b>Google Contacts</b><span>' +
                                           (fo
-                                            ? 'Brings in everyone saved in ' +
+                                            ? 'Adds everyone saved in ' +
                                               e(fo.email || 'your Google account') +
-                                              '. People you already have are merged.'
-                                            : 'Sign in with Google and bring in everyone saved in your Google account.') +
+                                              '. It only reads: nothing in Google Contacts is changed. People you already have are merged. This is separate from your backup, which keeps Contacts by Sky in your Google Drive.'
+                                            : 'Sign in with Google to add everyone saved in your Google account. It only reads: nothing there is changed.') +
                                           '</span>' +
                                           ('1' === S('cbs-gimported')
-                                            ? '<i>Imported before. Run it again any time to pick up new people.</i>'
+                                            ? '<i>' + (S('cbs-gimat') ? 'Imported ' + e(waDate(S('cbs-gimat'))) : 'Imported before') + '. Tap to pick up new people.</i>'
                                             : '') +
                                           '</span></button>'
                                         : '') +
+                                      (aa() && window.Capacitor.Plugins.ContactIntent
+                                        ? '<button class="acimp" data-act="phoneimp"><span class="aci ph">' +
+                                          l('phone2', 22) +
+                                          '</span><span><b>This phone</b><span>Adds everyone saved in your phone\'s Contacts app. Android asks once for permission.</span></span></button>'
+                                        : '') +
+                                      (function () {
+                                        let t = null;
+                                        try {
+                                          t = JSON.parse(S('cbs-walast') || 'null');
+                                        } catch (t) {}
+                                        const a = aa() && window.Capacitor.Plugins.ContactIntent,
+                                          n =
+                                            '<span class="aci wa">' +
+                                            l('wa', 22) +
+                                            '</span><span><b>WhatsApp</b><span>WhatsApp doesn\'t let apps read your chats, so you send them over. Open a chat, tap the menu, then More, Export chat, Without media, and share it to Contacts by Sky' +
+                                            (a ? '' : ' or save it and pick it here') +
+                                            '. Each chat marks when you last talked.</span>' +
+                                            (t
+                                              ? '<i>Last import ' +
+                                                e(waDate(t.at)) +
+                                                ': ' +
+                                                t.linked +
+                                                ' linked' +
+                                                (t.miss ? ', ' + t.miss + ' not matched' : '') +
+                                                '</i>'
+                                              : '') +
+                                            '</span>';
+                                        return a
+                                          ? '<button class="acimp" data-act="waimp">' + n + '</button>'
+                                          : '<label class="acimp">' + n + '<input type="file" id="waimp" accept=".txt,.zip,text/plain,application/zip" multiple hidden></label>';
+                                      })() +
                                       '<label class="acimp"><span class="aci li">' +
                                       l('li', 22) +
-                                      '</span><span><b>Import from LinkedIn</b><span>LinkedIn, Settings, Data privacy, Get a copy of your data, Connections. Then pick the zip or Connections.csv here.</span>' +
+                                      '</span><span><b>LinkedIn</b><span>On LinkedIn go to Settings, Data privacy, Get a copy of your data, Connections. LinkedIn emails you a file, then pick the zip or Connections.csv here.</span>' +
+                                      (Date.now() < Date.UTC(2026, 11, 21, 8)
+                                        ? '<i class="warn">Request it by Dec 20. After that LinkedIn leaves job titles and companies out of the file.</i>'
+                                        : '') +
                                       (Zs.last.li ? '<i>' + po(Zs.last.li) + '</i>' : '') +
                                       '</span><input type="file" id="liimp" accept=".csv,.zip,text/csv,application/zip" hidden></label><label class="acimp"><span class="aci ig">' +
                                       l('ig', 22) +
-                                      '</span><span><b>Import from Instagram</b><span>Instagram, Accounts Center, Your information and permissions, Download your information, Followers and following, format JSON. Then pick the zip here.</span>' +
+                                      '</span><span><b>Instagram</b><span>In Instagram go to Accounts Center, Your information and permissions, Download your information, Followers and following. Instagram emails you a zip, then pick it here.</span>' +
                                       (Zs.last.ig ? '<i>' + po(Zs.last.ig) + '</i>' : '') +
                                       '</span><input type="file" id="igimp" accept=".json,.html,.zip,application/json,text/html,application/zip" multiple hidden></label>' +
                                       (Zs.busy ? '<p class="cap" style="margin:6px 0 0">Reading ' + e(Zs.busy) + '</p>' : '') +
@@ -19501,6 +19565,16 @@ function liKey(t) {
             .catch(() => sn('Could not open the file picker'));
           break;
         }
+        case 'waimp': {
+          const e = window.Capacitor.Plugins.ContactIntent;
+          e.pickFiles()
+            .then((t) => {
+              const e = ((t && t.files) || []).filter((t) => !t.error).map((t) => ({ name: t.name, text: async () => t.text || '' }));
+              e.length && waRun(e);
+            })
+            .catch(() => sn('Could not open the file picker'));
+          break;
+        }
         case 'phoneimp': {
           const e = t('#opt-groups'),
             n = aa() && window.Capacitor.Plugins.ContactIntent;
@@ -21025,6 +21099,10 @@ function liKey(t) {
               }
             })('liimp' === e.target.id ? 'li' : 'ig', t)
           );
+        }
+        if ('waimp' === e.target.id) {
+          const t = Array.from(e.target.files || []).map((t) => ({ name: t.name, file: t, text: () => t.text() }));
+          return (e.target.value = ''), void (t.length && waRun(t));
         }
         const a = e.target;
         if ('file' === a.id) {
@@ -23952,10 +24030,19 @@ function liKey(t) {
       const a = window.__P;
       let n;
       if (e.image) return (u.pw = { img: e.image, q: '' }), Ga(), void va({ type: 'phwho' });
+      e.chat && /^\s*BEGIN:VCARD/i.test(e.chat) && ((e.vcard = e.chat), (e.chat = ''));
+      if (e.chat) return void waRun([{ name: e.chatName || '', text: async () => e.chat }]);
+      if (e.chatzip) {
+        const t = Uint8Array.from(atob(e.chatzip), (t) => t.charCodeAt(0)),
+          a = new File([t], e.chatName || 'WhatsApp Chat.zip');
+        return void waRun([{ name: a.name, file: a }]);
+      }
       if (e.vcard) {
         const t = a.vcardToContacts(e.vcard),
           s = (t && t.contacts) || [];
         if (!s.length) return void sn('Could not read that contact');
+        /* a shared file with many people (a whole Contacts.vcf) imports them all */
+        if (s.length > 1) return (u.imp = u.imp || { folders: [], groups: !0 }), void impRun([{ name: 'Shared contacts.vcf', text: async () => e.vcard }]);
         n = s[0];
       } else
         n = {
@@ -24298,8 +24385,115 @@ function liKey(t) {
       const e = await window.JSZip.loadAsync(t),
         a = [];
       for (const t of Object.keys(e.files))
-        !e.files[t].dir && (/\.(csv|json)$/i.test(t) || /(^|\/)(followers(_\d+)?|following)\.html?$/i.test(t)) && a.push({ name: t, text: await e.files[t].async('string') });
+        !e.files[t].dir && (/\.(csv|json|txt)$/i.test(t) || /(^|\/)(followers(_\d+)?|following)\.html?$/i.test(t)) && a.push({ name: t, text: await e.files[t].async('string') });
       return a;
+    }
+    /* WhatsApp: read exported chats (.txt, or the .zip WhatsApp on iPhone makes) and mark when you last talked with each person */
+    function waDate(t) {
+      if (!t) return '';
+      const e = new Date(t);
+      return isNaN(e)
+        ? ''
+        : e.toLocaleDateString(void 0, { month: 'short', day: 'numeric', ...(e.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }) });
+    }
+    function waParse(t) {
+      const e = /^[\u200e\u200f]?\[?(\d{1,4})[\/.\-](\d{1,2})[\/.\-](\d{1,4}),?\s+(\d{1,2})[:.](\d{2})(?:[:.]\d{2})?\s*([AaPp]\.?\s?[Mm]\.?)?\]?\s*(?:[-\u2013]\s*)?([^:\n]{1,80}?):\s/,
+        a = [];
+      let n = 0;
+      for (const s of String(t).split(/\r?\n/)) {
+        const t = s.match(e);
+        t && (a.push(t), +t[1] > 12 && t[1].length < 3 && (n = 1), 4 === t[1].length && (n = 2));
+      }
+      const s = {};
+      return (
+        a.forEach((t) => {
+          let [, e, a, o, i, l, r, c] = t,
+            d,
+            h,
+            p;
+          2 === n ? ((p = +e), (h = +a), (d = +o)) : 1 === n ? ((d = +e), (h = +a), (p = +o)) : ((h = +e), (d = +a), (p = +o)), p < 100 && (p += 2e3);
+          let f = +i;
+          r && /p/i.test(r) && f < 12 && (f += 12), r && /a/i.test(r) && 12 === f && (f = 0);
+          const m = new Date(p, h - 1, d, f, +l);
+          c = c.replace(/[\u200e\u200f\u202a-\u202e]/g, '').replace(/^~\s*/, '').trim();
+          if (!c || isNaN(m)) return;
+          const u = s[c] || (s[c] = { n: 0, last: 0 });
+          u.n++, +m > u.last && (u.last = +m);
+        }),
+        s
+      );
+    }
+    async function waRun(t) {
+      const e = [];
+      for (const a of t) {
+        const t = String(a.name || '').match(/WhatsApp Chat (?:with|-)\s*(.+?)(?:\s*\(\d+\))?(?:\.(?:txt|zip))?$/i),
+          n = t ? t[1].trim() : '';
+        if (a.file && /\.zip$/i.test(a.file.name)) {
+          let t = [];
+          try {
+            t = await io(a.file);
+          } catch (t) {
+            continue;
+          }
+          t.filter((t) => /\.txt$/i.test(t.name)).forEach((t) => e.push({ title: n, s: waParse(t.text) }));
+        } else e.push({ title: n, s: waParse(a.text ? await a.text() : '') });
+      }
+      const a = ys(),
+        n = a ? eo(Vt(a)) : '',
+        s = {};
+      e.forEach((t) => Object.keys(t.s).forEach((t) => (s[t] = (s[t] || 0) + 1)));
+      const o = window.__P,
+        i = {};
+      p.contacts.forEach((t) => {
+        [Vt(t), t.name, t.nick].filter(Boolean).forEach((e) => {
+          const a = eo(e);
+          a && (i[a] = i[a] || new Set()).add(t);
+        });
+      });
+      let l = 0,
+        r = 0;
+      const c = [];
+      e.forEach((t) => {
+        const a = Object.keys(t.s);
+        if (!a.length) return;
+        if (a.length > 2) return void r++;
+        const d = eo(t.title);
+        let h = a.find((t) => d && eo(t) === d);
+        if (
+          (h ||
+            (h =
+              a.find((t) => n && eo(t) !== n && a.some((t) => eo(t) === n)) ||
+              (2 === a.length && e.length > 1 ? a.find((t) => s[t] < Math.max(...a.map((t) => s[t]))) : '') ||
+              (1 === a.length && (!n || eo(a[0]) !== n) ? a[0] : '')),
+          !h)
+        )
+          return void (t.title && c.push(t.title));
+        const f = a.reduce((e, a) => Math.max(e, t.s[a].last), 0),
+          m = a.reduce((e, a) => e + t.s[a].n, 0);
+        let u = null;
+        if (/^\+?[\d\s().\-]{7,}$/.test(h)) {
+          const t = o.phoneKey(h);
+          u = t && p.contacts.find((e) => e.phones.some((e) => o.phoneKey(e) === t));
+        } else {
+          const t = i[eo(h)] || (d && i[d]);
+          u = t && 1 === t.size ? Array.from(t)[0] : null;
+        }
+        if (!u) return void c.push(t.title || h);
+        const g = new Date(f).toISOString();
+        (!u.wat || u.wat < g) && (u.wat = g), (u.wan = Math.max(u.wan || 0, m)), l++;
+      });
+      const d = { at: Date.now(), linked: l, miss: c.length, groups: r, names: c.slice(0, 6) };
+      E('cbs-walast', JSON.stringify(d)), l && Y(), Ga(), u.sheet && 'account' === u.sheet.type && ga();
+      sn(
+        e.length
+          ? (l ? n2(l, 'chat', 'chats') + ' linked' : 'No chats matched your contacts') +
+              (c.length ? ', ' + c.length + ' not matched (' + c.slice(0, 2).join(', ') + (c.length > 2 ? ', and more' : '') + ')' : '') +
+              (r ? ', ' + n2(r, 'group chat', 'group chats') + ' skipped' : '')
+          : 'That is not a WhatsApp chat export',
+      );
+      function n2(t, e, a) {
+        return t + ' ' + (1 === t ? e : a);
+      }
     }
     async function lo(t) {
       let e = [];
@@ -24546,6 +24740,7 @@ function liKey(t) {
             u.results || (u.results = []),
             cn({ contacts: s, source: 'Google' }, 'Google Contacts'),
             E('cbs-gimported', '1'),
+            E('cbs-gimat', new Date().toISOString()),
             va({ type: 'import' }),
             Ga())
           : E('cbs-gimported', 'skip')
